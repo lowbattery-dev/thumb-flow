@@ -1,0 +1,226 @@
+// Persistent pill overlay: idle marks always visible at bottom center; click (or
+// hold Ctrl+Win) to dictate. The microphone is opened ONLY while recording and
+// fully released the moment recording stops.
+
+const pill = document.getElementById('pill');
+const label = document.getElementById('label');
+const barsEl = document.getElementById('bars');
+
+const BAR_COUNT = 16;
+for (let i = 0; i < BAR_COUNT; i++) barsEl.appendChild(document.createElement('span'));
+const bars = [...barsEl.children];
+
+let mediaStream = null;
+let audioCtx = null;
+let procNode = null;
+let analyser = null;
+let chunks = [];
+let capturing = false;
+let rafId = null;
+let idleTimer = null;
+
+function setState(state) {
+  pill.className = state;
+}
+function backToIdle(afterMs) {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => setState('idle'), afterMs);
+}
+
+// The window is click-through except when the cursor is over the pill itself.
+pill.addEventListener('mouseenter', () => window.thumbflow.setMouseIgnore(false));
+pill.addEventListener('mouseleave', () => window.thumbflow.setMouseIgnore(true));
+pill.addEventListener('click', () => window.thumbflow.toggleRecord());
+
+// "System default" as a pseudo-device routes differently in Chromium than opening
+// the same hardware explicitly (and can yield broken capture). Resolve the default
+// to the concrete device id behind it and always open an explicit device.
+async function resolveDeviceId(preferred) {
+  try {
+    const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    if (preferred && inputs.some(d => d.deviceId === preferred)) return preferred;
+    const def = inputs.find(d => d.deviceId === 'default');
+    if (def && def.groupId) {
+      const real = inputs.find(d =>
+        d.deviceId !== 'default' && d.deviceId !== 'communications' && d.groupId === def.groupId);
+      if (real) return real.deviceId;
+    }
+    const first = inputs.find(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    return first ? first.deviceId : '';
+  } catch {
+    return preferred || '';
+  }
+}
+
+async function openMic() {
+  // NS/EC off: browser noise suppression can eat quiet speech entirely; Whisper
+  // handles ambient noise far better than it handles missing audio. AGC stays on.
+  const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: true };
+  let preferred = '';
+  try { preferred = (await window.thumbflow.getSettings()).micDeviceId || ''; } catch { /* default */ }
+  const deviceId = await resolveDeviceId(preferred);
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: deviceId ? { ...base, deviceId: { exact: deviceId } } : base
+    });
+  } catch (err) {
+    if (!deviceId) throw err;
+    // resolved device unavailable — last resort: plain default
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: base });
+  }
+  audioCtx = new AudioContext();
+  const source = audioCtx.createMediaStreamSource(mediaStream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 64;
+  procNode = audioCtx.createScriptProcessor(4096, 1, 1);
+  procNode.onaudioprocess = (e) => {
+    if (capturing) chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  };
+  source.connect(analyser);
+  source.connect(procNode);
+  procNode.connect(audioCtx.destination); // required for ScriptProcessor to fire
+}
+
+function closeMic() {
+  // release the microphone completely: OS mic indicator turns off
+  try { if (procNode) procNode.disconnect(); } catch {}
+  try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch {}
+  try { if (audioCtx) audioCtx.close(); } catch {}
+  mediaStream = null; audioCtx = null; procNode = null; analyser = null;
+}
+
+function drawBars() {
+  if (!analyser) return;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  for (let i = 0; i < BAR_COUNT; i++) {
+    const v = data[Math.floor(i * data.length / BAR_COUNT)] / 255;
+    bars[i].style.height = Math.max(4, v * 28) + 'px';
+  }
+  rafId = requestAnimationFrame(drawBars);
+}
+
+function stopBars() {
+  cancelAnimationFrame(rafId);
+  bars.forEach(b => b.style.height = '8px');
+}
+
+async function startCapture() {
+  clearTimeout(idleTimer);
+  try {
+    setState('recording');
+    chunks = [];
+    await openMic();
+    capturing = true;
+    drawBars();
+  } catch (err) {
+    closeMic();
+    setState('error');
+    label.textContent = 'mic access failed';
+    window.thumbflow.audioError('Mic access failed: ' + err.message);
+    backToIdle(3000);
+  }
+}
+
+function stopCapture() {
+  if (!capturing) { closeMic(); return; }
+  capturing = false;
+  stopBars();
+
+  const inputRate = audioCtx ? audioCtx.sampleRate : 48000;
+  closeMic(); // mic OFF immediately on release
+
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const all = new Float32Array(total);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.length; }
+  chunks = [];
+
+  if (total < inputRate * 0.25) { // <250ms of audio: accidental tap, ignore
+    setState('idle');
+    return;
+  }
+
+  // silence gate: never send audio with no speech in it — the speech model
+  // hallucinates words when given silence
+  let sumSq = 0, peak = 0;
+  for (let i = 0; i < all.length; i++) {
+    const a = Math.abs(all[i]);
+    sumSq += all[i] * all[i];
+    if (a > peak) peak = a;
+  }
+  const rms = Math.sqrt(sumSq / all.length);
+  if (rms < 0.0005 && peak < 0.003) {
+    // dead signal: the device recorded pure digital zero — wrong mic selected
+    setState('error');
+    label.textContent = 'no audio from mic — check Settings';
+    backToIdle(3500);
+    return;
+  }
+  if (rms < 0.0015 && peak < 0.015) {
+    setState('idle');
+    return;
+  }
+
+  // normalize quiet recordings so the speech model gets a strong signal
+  if (peak > 0 && peak < 0.5) {
+    const gain = Math.min(0.95 / peak, 25);
+    for (let i = 0; i < all.length; i++) all[i] *= gain;
+  }
+
+  setState('processing');
+  label.textContent = 'transcribing…';
+  const wav = encodeWav16k(all, inputRate);
+  window.thumbflow.sendAudio(wav);
+}
+
+function encodeWav16k(samples, inputRate) {
+  const targetRate = 16000;
+  const ratio = inputRate / targetRate;
+  const outLen = Math.floor(samples.length / ratio);
+  const out = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += samples[j];
+    const v = Math.max(-1, Math.min(1, sum / Math.max(1, end - start)));
+    out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+  }
+  const buffer = new ArrayBuffer(44 + out.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + out.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);        // PCM
+  view.setUint16(22, 1, true);        // mono
+  view.setUint32(24, targetRate, true);
+  view.setUint32(28, targetRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, out.length * 2, true);
+  new Int16Array(buffer, 44).set(out);
+  return buffer;
+}
+
+window.thumbflow.onMessage((msg) => {
+  switch (msg.state) {
+    case 'record-start': startCapture(); break;
+    case 'record-stop': stopCapture(); break;
+    case 'processing': break; // already showing it
+    case 'done':
+      setState('done');
+      label.textContent = msg.note ? `pasted ✓ ${msg.note}` : 'pasted ✓';
+      backToIdle(msg.note ? 1800 : 1000);
+      break;
+    case 'error':
+      setState('error');
+      label.textContent = msg.message || 'something went wrong';
+      backToIdle(4000);
+      break;
+  }
+});

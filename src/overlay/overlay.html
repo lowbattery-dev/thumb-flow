@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0; padding: 0; background: transparent; overflow: hidden;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none;
+  }
+  /* always-visible pill, bottom center, like Wispr Flow */
+  #pill {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(10, 10, 14, 0.72);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.55);
+    cursor: pointer;
+    transition: width .18s ease-out, height .18s ease-out, padding .18s ease-out;
+    /* idle size — small and subtle, like Wispr Flow */
+    width: 58px; height: 15px; padding: 0 6px;
+  }
+  #pill:hover { border-color: rgba(255,255,255,0.35); }
+  #pill.recording, #pill.processing, #pill.done, #pill.error {
+    width: auto; height: 40px; padding: 0 16px; min-width: 170px;
+    background: rgba(10, 10, 14, 0.92); /* stay dark while dictating for readability */
+  }
+
+  /* idle: blank pill, no marks (marks appear only while dictating) */
+  #idleMarks { display: none; }
+
+  /* red record mark */
+  #dot { display: none; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; flex: none;
+    animation: pulse 1.1s ease-in-out infinite; }
+  #pill.recording #dot { display: block; }
+  #pill.processing #dot { display: block; background: #ffffff; animation: pulse .8s ease-in-out infinite; }
+  #pill.done #dot { display: block; background: #22c55e; animation: none; }
+  #pill.error #dot { display: block; background: #f59e0b; animation: none; }
+  @keyframes pulse { 0%,100% { opacity: .45; transform: scale(.8);} 50% { opacity: 1; transform: scale(1.15);} }
+
+  /* live voice bars: white (with a few dim "black-ish" gaps) on the dark pill */
+  #bars { display: none; align-items: center; gap: 3px; height: 28px; }
+  #pill.recording #bars, #pill.processing #bars { display: flex; }
+  #bars span { width: 3.5px; border-radius: 2px; background: #ffffff; height: 4px; transition: height .05s linear; }
+  #bars span:nth-child(4n) { background: rgba(255,255,255,0.35); }
+
+  #label { display: none; color: #e5e7eb; font-size: 12.5px; white-space: nowrap; max-width: 240px;
+    overflow: hidden; text-overflow: ellipsis; }
+  #pill.processing #label, #pill.done #label, #pill.error #label { display: block; }
+
+  /* hover hint above the idle pill */
+  #tip {
+    position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(6px);
+    background: rgba(10, 10, 14, 0.92);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px;
+    color: #e5e7eb; font-size: 11.5px; white-space: nowrap;
+    padding: 5px 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  #pill.idle:hover + #tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div id="pill" class="idle">
+    <div id="idleMarks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="dot"></div>
+    <div id="bars"></div>
+    <div id="label"></div>
+  </div>
+  <div id="tip">Press Ctrl + Win to dictate</div>
+  <script src="overlay.js"></script>
+</body>
+</html>

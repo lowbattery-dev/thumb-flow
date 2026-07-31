@@ -1,0 +1,20 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('thumbflow', {
+  onMessage: (cb) => ipcRenderer.on('kf', (_e, msg) => cb(msg)),
+  sendAudio: (arrayBuffer) => ipcRenderer.send('audio-captured', new Uint8Array(arrayBuffer)),
+  audioError: (message) => ipcRenderer.send('audio-error', message),
+  toggleRecord: () => ipcRenderer.send('toggle-record'),
+  setMouseIgnore: (ignore) => ipcRenderer.send('set-mouse-ignore', ignore),
+  getSettings: () => ipcRenderer.invoke('get-settings'),
+  saveSettings: (patch) => ipcRenderer.invoke('save-settings', patch),
+  getHistory: () => ipcRenderer.invoke('get-history'),
+  clearHistory: () => ipcRenderer.invoke('clear-history'),
+  getUsage: () => ipcRenderer.invoke('get-usage'),
+  localStatus: () => ipcRenderer.invoke('local-status'),
+  testKey: (key) => ipcRenderer.invoke('test-key', key),
+  installLocal: () => ipcRenderer.invoke('install-local'),
+  onLocalProgress: (cb) => ipcRenderer.on('local-progress', (_e, msg) => cb(msg)),
+  getAppInfo: () => ipcRenderer.invoke('get-app-info'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url)
+});

@@ -1,0 +1,227 @@
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+// One shared data folder for dev and installed builds, and migrate anything
+// saved under the app's old name (Kabirflow) so keys/history/stats survive.
+const dataDir = path.join(app.getPath('appData'), 'Thumb Flow');
+app.setPath('userData', dataDir);
+try {
+  const oldDir = path.join(app.getPath('appData'), 'Kabirflow');
+  if (!fs.existsSync(path.join(dataDir, 'settings.json')) && fs.existsSync(oldDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+    for (const f of ['settings.json', 'history.json', 'usage.json']) {
+      const src = path.join(oldDir, f);
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dataDir, f));
+    }
+    const oldLocal = path.join(oldDir, 'local');
+    if (fs.existsSync(oldLocal)) fs.cpSync(oldLocal, path.join(dataDir, 'local'), { recursive: true });
+  }
+} catch (err) {
+  console.error('[thumbflow] data migration failed:', err.message);
+}
+
+const store = require('./store');
+const hotkey = require('./hotkey');
+const pipeline = require('./pipeline');
+const paste = require('./paste');
+const local = require('./local');
+const downloadLocal = require('./download-local');
+const groq = require('./groq');
+
+let overlayWin = null;
+let settingsWin = null;
+let tray = null;
+let recording = false;
+
+const OVERLAY_W = 340;
+const OVERLAY_H = 96;
+
+app.setAppUserModelId('com.reza.thumbflow'); // proper name/icon on Windows notifications
+
+// --selftest <wav-path>: run the real pipeline (transcribe + cleanup, no paste)
+// against a WAV file and exit. Used to verify the app end-to-end without a mic.
+// It opens no windows, so it may run beside a live instance (skip the lock).
+const selftestIdx = process.argv.indexOf('--selftest');
+
+if (selftestIdx === -1) {
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+  } else {
+    // launching Thumb Flow again (e.g. from the Start menu while it's in the tray) opens the dashboard
+    app.on('second-instance', () => openSettings());
+  }
+}
+
+function createOverlay() {
+  overlayWin = new BrowserWindow({
+    width: OVERLAY_W,
+    height: OVERLAY_H,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    focusable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    hasShadow: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'overlay', 'preload.js'),
+      backgroundThrottling: false
+    }
+  });
+  overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  // click-through by default; the renderer un-ignores while the cursor is over the pill
+  overlayWin.setIgnoreMouseEvents(true, { forward: true });
+  positionOverlay();
+  overlayWin.loadFile(path.join(__dirname, '..', 'overlay', 'overlay.html'));
+  overlayWin.webContents.once('did-finish-load', () => overlayWin.showInactive());
+  screen.on('display-metrics-changed', positionOverlay);
+}
+
+function positionOverlay() {
+  if (!overlayWin) return;
+  const { workArea } = screen.getPrimaryDisplay();
+  overlayWin.setBounds({
+    x: Math.round(workArea.x + (workArea.width - OVERLAY_W) / 2),
+    y: Math.round(workArea.y + workArea.height - OVERLAY_H - 4),
+    width: OVERLAY_W,
+    height: OVERLAY_H
+  });
+}
+
+function openSettings() {
+  if (settingsWin && !settingsWin.isDestroyed()) {
+    if (settingsWin.isMinimized()) settingsWin.restore();
+    settingsWin.focus();
+    return;
+  }
+  settingsWin = new BrowserWindow({
+    width: 860,
+    height: 680,
+    title: 'Thumb Flow',
+    autoHideMenuBar: true,
+    icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'overlay', 'preload.js')
+    }
+  });
+  settingsWin.loadFile(path.join(__dirname, '..', 'settings', 'settings.html'));
+}
+
+function createTray() {
+  const icon = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'assets', 'icon.png'));
+  tray = new Tray(icon.resize({ width: 16, height: 16 }));
+  tray.setToolTip('Thumb Flow — hold Ctrl+Win or click the pill to dictate');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: `Thumb Flow v${app.getVersion()}`, enabled: false },
+    { label: 'Developed by Rezwan Kabir', enabled: false },
+    { type: 'separator' },
+    { label: 'Dashboard & Settings', click: openSettings },
+    { label: 'Get a free Groq API key', click: () => shell.openExternal('https://console.groq.com/keys') },
+    { type: 'separator' },
+    { label: 'Quit', click: () => app.quit() }
+  ]));
+  tray.on('double-click', openSettings);
+}
+
+function applyLoginItem() {
+  const wanted = store.getSettings().launchAtStartup;
+  app.setLoginItemSettings({ openAtLogin: Boolean(wanted) });
+}
+
+function startRecording() {
+  if (recording || !overlayWin) return;
+  recording = true;
+  positionOverlay();
+  overlayWin.webContents.send('kf', { state: 'record-start' });
+}
+
+function stopRecording() {
+  if (!recording || !overlayWin) return;
+  recording = false;
+  overlayWin.webContents.send('kf', { state: 'record-stop' });
+}
+
+function notifyOverlay(msg) {
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('kf', msg);
+  if (msg.action === 'open-settings') openSettings();
+}
+
+app.whenReady().then(async () => {
+  if (selftestIdx > -1) {
+    const wavPath = process.argv[selftestIdx + 1];
+    try {
+      const wav = fs.readFileSync(wavPath);
+      const text = await pipeline.run(wav, (m) => console.log('[selftest notify]', JSON.stringify(m)), { doPaste: false });
+      console.log('[selftest result]', JSON.stringify(text));
+      process.exit(text ? 0 : 1);
+    } catch (err) {
+      console.error('[selftest crash]', err);
+      process.exit(2);
+    }
+    return;
+  }
+
+  // auto-grant mic permission to our own overlay window
+  session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
+    cb(permission === 'media');
+  });
+
+  createOverlay();
+  createTray();
+  applyLoginItem();
+  hotkey.start({ onPress: startRecording, onRelease: stopRecording });
+
+  // BYOK: no key yet -> open the dashboard, which shows the setup banner
+  if (!store.getSettings().groqApiKey) openSettings();
+});
+
+// ---- IPC ----
+ipcMain.on('audio-captured', async (_e, wavArrayBuffer) => {
+  try {
+    await pipeline.run(Buffer.from(wavArrayBuffer), notifyOverlay);
+  } catch (err) {
+    console.error('[thumbflow] pipeline error:', err);
+    notifyOverlay({ state: 'error', message: err.message });
+  }
+});
+ipcMain.on('audio-error', (_e, message) => {
+  notifyOverlay({ state: 'error', message: message || 'Microphone error' });
+});
+ipcMain.on('toggle-record', () => {
+  if (recording) stopRecording(); else startRecording();
+});
+ipcMain.on('set-mouse-ignore', (_e, ignore) => {
+  if (overlayWin && !overlayWin.isDestroyed()) {
+    overlayWin.setIgnoreMouseEvents(Boolean(ignore), { forward: true });
+  }
+});
+
+ipcMain.handle('get-settings', () => store.getSettings());
+ipcMain.handle('save-settings', (_e, patch) => {
+  const next = store.saveSettings(patch);
+  if ('launchAtStartup' in patch) applyLoginItem();
+  return next;
+});
+ipcMain.handle('get-history', () => store.getHistory());
+ipcMain.handle('clear-history', () => { store.clearHistory(); return []; });
+ipcMain.handle('get-usage', () => store.getUsage());
+ipcMain.handle('local-status', () => local.isAvailable());
+ipcMain.handle('test-key', (_e, key) => groq.testKey(key));
+ipcMain.handle('install-local', async (e) => {
+  const progress = (msg) => { try { e.sender.send('local-progress', msg); } catch { /* window closed */ } };
+  return downloadLocal.install(progress);
+});
+ipcMain.handle('get-app-info', () => ({ name: 'Thumb Flow', version: app.getVersion(), author: 'Rezwan Kabir' }));
+ipcMain.handle('open-external', (_e, url) => {
+  if (/^https:\/\//.test(url)) shell.openExternal(url);
+});
+
+app.on('window-all-closed', (e) => e.preventDefault()); // tray app: keep running
+app.on('before-quit', () => {
+  hotkey.stop();
+  paste.shutdown();
+});

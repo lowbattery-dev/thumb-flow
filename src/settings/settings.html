@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Thumb Flow</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
+    background: #14141c; color: #e5e7eb; font-size: 14px;
+  }
+  header { padding: 18px 24px 0; display: flex; align-items: baseline; gap: 12px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: #9ca3af; font-size: 12.5px; }
+  nav { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid #262636; margin-top: 10px; }
+  nav button {
+    background: none; border: none; color: #9ca3af; padding: 10px 14px;
+    font-size: 13.5px; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  nav button.active { color: #fff; border-bottom-color: #6d5ef2; }
+  main { padding: 20px 24px 32px; }
+  section { display: none; }
+  section.active { display: block; }
+
+  /* BYOK banner */
+  #keyBanner {
+    display: none; margin: 14px 24px 0; padding: 14px 16px; border-radius: 10px;
+    background: #2b2140; border: 1px solid #6d5ef2;
+  }
+  #keyBanner.show { display: block; }
+  #keyBanner b { color: #c4bcff; }
+  #keyBanner .hint { margin-top: 4px; }
+
+  /* dashboard */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 780px; }
+  .card {
+    background: #1c1c28; border: 1px solid #2a2a3c; border-radius: 12px; padding: 14px 16px;
+  }
+  .card .num { font-size: 24px; font-weight: 600; color: #fff; }
+  .card .cap { color: #9ca3af; font-size: 12px; margin-top: 2px; }
+  h2 { font-size: 14px; color: #c7c9d1; margin: 24px 0 10px; }
+  .meter { max-width: 520px; margin-bottom: 12px; }
+  .meter .top { display: flex; justify-content: space-between; font-size: 12.5px; color: #b7bac6; margin-bottom: 4px; }
+  .meter .bar { height: 8px; border-radius: 4px; background: #262636; overflow: hidden; }
+  .meter .fill { height: 100%; background: #6d5ef2; border-radius: 4px; transition: width .3s; }
+  .meter .fill.warn { background: #f59e0b; }
+  .meter .fill.full { background: #ef4444; }
+  #chart { display: flex; align-items: flex-end; gap: 8px; height: 90px; max-width: 520px; margin-top: 6px; }
+  #chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #chart .colbar { width: 100%; background: #6d5ef2; border-radius: 4px 4px 0 0; min-height: 2px; }
+  #chart .collab { font-size: 10.5px; color: #8b8fa3; }
+  .recent { border-bottom: 1px solid #262636; padding: 8px 0; max-width: 640px; }
+  .recent .meta { color: #8b8fa3; font-size: 11.5px; }
+  .recent .text { white-space: pre-wrap; font-size: 13px; margin-top: 2px; }
+
+  label.field { display: block; margin: 14px 0 4px; color: #c7c9d1; font-size: 13px; }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; max-width: 520px; background: #1e1e2a; color: #e5e7eb;
+    border: 1px solid #33334a; border-radius: 8px; padding: 8px 10px; font-size: 13.5px;
+  }
+  textarea { font-family: inherit; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button.btn {
+    background: #6d5ef2; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 13.5px; cursor: pointer;
+  }
+  button.btn.ghost { background: #2a2a3c; }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .hint { color: #8b8fa3; font-size: 12px; margin-top: 6px; max-width: 560px; line-height: 1.5; }
+  .hint a, a.link { color: #8f83ff; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; max-width: 640px; margin-top: 10px; }
+  td, th { border-bottom: 1px solid #262636; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 13px; }
+  th { color: #9ca3af; font-weight: 600; }
+  td button { background: none; border: none; color: #f87171; cursor: pointer; font-size: 12.5px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; margin-left: 8px; }
+  .pill.ok { background: #14351f; color: #4ade80; }
+  .pill.no { background: #3a2a14; color: #fbbf24; }
+  .history-item { border-bottom: 1px solid #262636; padding: 10px 0; max-width: 640px; cursor: pointer; }
+  .history-item .meta { color: #8b8fa3; font-size: 11.5px; margin-bottom: 4px; }
+  .history-item .text { white-space: pre-wrap; }
+  #saved { color: #4ade80; font-size: 12.5px; margin-left: 10px; opacity: 0; transition: opacity .3s; }
+  #saved.show { opacity: 1; }
+  #keyStatus { font-size: 12.5px; margin-left: 6px; }
+  #keyStatus.ok { color: #4ade80; }
+  #keyStatus.bad { color: #f87171; }
+  #localProgress { color: #b7bac6; font-size: 12.5px; margin-top: 8px; }
+  #credit {
+    position: sticky; bottom: 0; padding: 10px 24px; text-align: center;
+    color: #7c7f92; font-size: 12px; background: #14141c;
+    border-top: 1px solid #262636;
+  }
+  #credit b { color: #a3a6ba; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Thumb Flow</h1>
+  <div class="sub">Hold <b>Ctrl + Win</b> anywhere, or click the pill at the bottom of your screen. Clean text lands in the focused app.</div>
+</header>
+
+<div id="keyBanner">
+  <b>Bring your own key to start dictating.</b>
+  <div class="hint">Thumb Flow runs on your personal Groq API key — free, no credit card.
+    Create one at <a class="link" data-url="https://console.groq.com/keys">console.groq.com/keys</a>,
+    then paste it in the <a class="link" id="bannerToSettings">Settings tab</a> and press Save.
+    Dictation stays locked until a key is added.</div>
+</div>
+
+<nav>
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="general">Settings</button>
+  <button data-tab="snippets">Snippets</button>
+  <button data-tab="history">History</button>
+</nav>
+<main>
+  <section id="tab-dashboard" class="active">
+    <div class="cards">
+      <div class="card"><div class="num" id="stWordsToday">0</div><div class="cap">words today</div></div>
+      <div class="card"><div class="num" id="stDictToday">0</div><div class="cap">dictations today</div></div>
+      <div class="card"><div class="num" id="stWordsAll">0</div><div class="cap">words all time</div></div>
+      <div class="card"><div class="num" id="stTimeSaved">0 min</div><div class="cap">est. typing time saved</div></div>
+    </div>
+
+    <h2>Today's free-tier usage (your Groq key)</h2>
+    <div class="meter">
+      <div class="top"><span>Transcriptions</span><span id="mReqLabel">0 / 2,000 per day</span></div>
+      <div class="bar"><div class="fill" id="mReqFill" style="width:0%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="top"><span>Audio minutes</span><span id="mAudLabel">0 / 480 per day</span></div>
+      <div class="bar"><div class="fill" id="mAudFill" style="width:0%"></div></div>
+    </div>
+    <div class="hint" id="liveLimits">Live remaining-quota numbers appear here after your first dictation.</div>
+
+    <h2>Last 7 days (words)</h2>
+    <div id="chart"></div>
+
+    <h2>Recent transcriptions</h2>
+    <div id="recentList"><div class="hint">Nothing yet. Hold Ctrl+Win and speak.</div></div>
+  </section>
+
+  <section id="tab-general">
+    <label class="field">Your Groq API key (required)</label>
+    <div class="row" style="margin-top:0">
+      <input type="password" id="apiKey" placeholder="gsk_..." style="max-width:400px" />
+      <button class="btn ghost" id="testKey">Test key</button>
+      <span id="keyStatus"></span>
+    </div>
+    <div class="hint">
+      Every user brings their own free key from
+      <a class="link" data-url="https://console.groq.com/keys">console.groq.com/keys</a>.
+      The key is stored only on this computer and is used for whisper-large-v3-turbo transcription
+      plus the AI cleanup step (fillers removed, "scratch that" corrections applied, snippets expanded).
+    </div>
+
+    <label class="field">Microphone</label>
+    <div class="row" style="margin-top:0">
+      <select id="micDevice" style="max-width:320px"><option value="">System default</option></select>
+      <button class="btn ghost" id="testMic">Test mic</button>
+      <button class="btn ghost" id="refreshMics">Refresh</button>
+    </div>
+    <div class="meter" style="max-width:320px; margin-top:8px">
+      <div class="bar"><div class="fill" id="micLevel" style="width:0%"></div></div>
+    </div>
+    <div class="hint">Selection saves instantly. Click Test mic and speak — the bar should move; the test
+      releases the microphone after 10 seconds. Outside dictation and this test, the mic is never on.</div>
+
+    <label class="field">Writing tone</label>
+    <select id="tone">
+      <option value="formal">Formal</option>
+      <option value="casual">Casual</option>
+      <option value="very casual">Very casual</option>
+    </select>
+
+    <label class="field">Spoken language</label>
+    <select id="language" style="max-width:220px">
+      <option value="">Auto-detect</option>
+      <option value="en">English</option>
+      <option value="fa">Farsi / Persian</option>
+      <option value="ar">Arabic</option>
+      <option value="hi">Hindi</option>
+      <option value="ur">Urdu</option>
+      <option value="bn">Bengali</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+      <option value="es">Spanish</option>
+      <option value="it">Italian</option>
+      <option value="pt">Portuguese</option>
+      <option value="ru">Russian</option>
+      <option value="tr">Turkish</option>
+      <option value="zh">Chinese</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="id">Indonesian</option>
+      <option value="nl">Dutch</option>
+    </select>
+
+    <div class="row">
+      <input type="checkbox" id="cleanupEnabled" />
+      <label for="cleanupEnabled">AI cleanup (fillers, self-corrections, tone, snippets)</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="launchAtStartup" />
+      <label for="launchAtStartup">Launch Thumb Flow when Windows starts</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="localFallbackEnabled" />
+      <label for="localFallbackEnabled">Use offline model when Groq is unreachable</label>
+      <span id="localPill" class="pill no">not installed</span>
+      <button class="btn ghost" id="installLocal">Install offline model (~600 MB)</button>
+    </div>
+    <div id="localProgress"></div>
+
+    <div class="row" style="margin-top:22px">
+      <button class="btn" id="save">Save</button>
+      <span id="saved">saved ✓</span>
+    </div>
+  </section>
+
+  <section id="tab-snippets">
+    <div class="hint">Say the trigger phrase while dictating and it expands into the full text.
+      Example: saying "intro myself" mid-sentence inserts your saved introduction.</div>
+    <table>
+      <thead><tr><th style="width:180px">Trigger phrase</th><th>Expands to</th><th></th></tr></thead>
+      <tbody id="snippetRows"></tbody>
+    </table>
+    <div class="row">
+      <input type="text" id="snipTrigger" placeholder="trigger phrase" style="max-width:180px" />
+      <textarea id="snipExpansion" placeholder="expansion text (links welcome)" rows="2" style="max-width:340px"></textarea>
+      <button class="btn ghost" id="addSnippet">Add</button>
+    </div>
+  </section>
+
+  <section id="tab-history">
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost" id="clearHistory">Clear history</button>
+    </div>
+    <div id="historyList"></div>
+  </section>
+</main>
+<footer id="credit">Thumb Flow <span id="appVersion"></span> · Developed by <b>Rezwan Kabir</b> · © 2026</footer>
+<script src="settings.js"></script>
+</body>
+</html>

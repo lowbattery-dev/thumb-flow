@@ -1,0 +1,303 @@
+const kf = window.thumbflow;
+let settings = null;
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString();
+
+// tabs
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'history') renderHistory();
+  if (name === 'dashboard') renderDashboard();
+  // mic is opened ONLY via the explicit Test mic button, never automatically
+  if (name === 'general') listMics(); else stopMeter();
+}
+document.querySelectorAll('nav button').forEach(btn =>
+  btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+// external links
+document.querySelectorAll('a.link[data-url]').forEach(a =>
+  a.addEventListener('click', (e) => { e.preventDefault(); kf.openExternal(a.dataset.url); }));
+$('bannerToSettings').addEventListener('click', (e) => { e.preventDefault(); showTab('general'); });
+
+async function load() {
+  settings = await kf.getSettings();
+  try { $('appVersion').textContent = 'v' + (await kf.getAppInfo()).version; } catch { /* footer stays version-less */ }
+  $('apiKey').value = settings.groqApiKey || '';
+  $('tone').value = settings.tone || 'casual';
+  // stored value may be an old free-text entry ("English"); fall back to auto-detect
+  const langSel = $('language');
+  langSel.value = settings.language || '';
+  if (langSel.value !== (settings.language || '')) langSel.value = '';
+  $('cleanupEnabled').checked = settings.cleanupEnabled !== false;
+  $('localFallbackEnabled').checked = settings.localFallbackEnabled !== false;
+  $('launchAtStartup').checked = Boolean(settings.launchAtStartup);
+  $('keyBanner').classList.toggle('show', !settings.groqApiKey);
+  refreshLocalPill();
+  renderSnippets();
+  renderDashboard();
+  listMics();
+  if (!settings.groqApiKey) showTab('general');
+}
+
+async function refreshLocalPill() {
+  const localOk = await kf.localStatus();
+  $('localPill').className = 'pill ' + (localOk ? 'ok' : 'no');
+  $('localPill').textContent = localOk ? 'installed' : 'not installed';
+  $('installLocal').style.display = localOk ? 'none' : '';
+}
+
+async function persist(patch) {
+  settings = await kf.saveSettings(patch);
+  $('keyBanner').classList.toggle('show', !settings.groqApiKey);
+  const s = $('saved');
+  s.classList.add('show');
+  setTimeout(() => s.classList.remove('show'), 1200);
+}
+
+$('save').addEventListener('click', () => persist({
+  groqApiKey: $('apiKey').value.trim(),
+  micDeviceId: $('micDevice').value,
+  tone: $('tone').value,
+  language: $('language').value.trim(),
+  cleanupEnabled: $('cleanupEnabled').checked,
+  localFallbackEnabled: $('localFallbackEnabled').checked,
+  launchAtStartup: $('launchAtStartup').checked
+}));
+
+$('testKey').addEventListener('click', async () => {
+  const st = $('keyStatus');
+  st.className = '';
+  st.textContent = 'checking…';
+  const res = await kf.testKey($('apiKey').value.trim());
+  st.className = res.ok ? 'ok' : 'bad';
+  st.textContent = res.ok ? 'key works ✓' : res.reason;
+});
+
+$('installLocal').addEventListener('click', async () => {
+  $('installLocal').disabled = true;
+  const res = await kf.installLocal();
+  $('installLocal').disabled = false;
+  if (res.ok) refreshLocalPill();
+});
+kf.onLocalProgress((msg) => { $('localProgress').textContent = msg; });
+
+// --- dashboard ---
+const FREE_REQ_PER_DAY = 2000;
+const FREE_AUDIO_SEC_PER_DAY = 28800;
+
+function setMeter(fillEl, labelEl, used, max, labelText) {
+  const pct = Math.min(100, (used / max) * 100);
+  fillEl.style.width = pct + '%';
+  fillEl.className = 'fill' + (pct >= 100 ? ' full' : pct >= 80 ? ' warn' : '');
+  labelEl.textContent = labelText;
+}
+
+async function renderDashboard() {
+  const usage = await kf.getUsage();
+  const history = await kf.getHistory();
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const today = usage.days[todayKey] || { dictations: 0, words: 0, audioSeconds: 0, groq: 0, local: 0 };
+
+  let allWords = 0, allDict = 0;
+  for (const d of Object.values(usage.days)) { allWords += d.words; allDict += d.dictations; }
+
+  $('stWordsToday').textContent = fmt(today.words);
+  $('stDictToday').textContent = fmt(today.dictations);
+  $('stWordsAll').textContent = fmt(allWords);
+  // speaking ~150 wpm vs typing ~40 wpm
+  const savedMin = Math.max(0, Math.round(allWords / 40 - allWords / 150));
+  $('stTimeSaved').textContent = savedMin >= 60 ? (savedMin / 60).toFixed(1) + ' h' : savedMin + ' min';
+
+  setMeter($('mReqFill'), $('mReqLabel'), today.groq, FREE_REQ_PER_DAY,
+    `${fmt(today.groq)} / ${fmt(FREE_REQ_PER_DAY)} per day`);
+  setMeter($('mAudFill'), $('mAudLabel'), today.audioSeconds, FREE_AUDIO_SEC_PER_DAY,
+    `${(today.audioSeconds / 60).toFixed(1)} / 480 min per day`);
+
+  // live remaining numbers from Groq's own rate-limit headers
+  const lim = usage.limits && usage.limits.audio;
+  if (lim) {
+    const parts = [];
+    if (lim['x-ratelimit-remaining-requests']) parts.push(`${fmt(Number(lim['x-ratelimit-remaining-requests']))} requests left`);
+    const remSec = lim['x-ratelimit-remaining-audio-seconds'] || lim['x-ratelimit-remaining-seconds'];
+    if (remSec) parts.push(`${Math.round(Number(remSec) / 60)} audio minutes left`);
+    if (parts.length) {
+      $('liveLimits').textContent = `Groq reports: ${parts.join(' · ')} (as of ${new Date(lim.at).toLocaleTimeString()})`;
+    }
+  }
+
+  // 7-day chart
+  const chart = $('chart');
+  chart.innerHTML = '';
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ label: d.toLocaleDateString(undefined, { weekday: 'short' }), words: (usage.days[key] || {}).words || 0 });
+  }
+  const maxWords = Math.max(1, ...days.map(d => d.words));
+  for (const d of days) {
+    const col = document.createElement('div'); col.className = 'col';
+    const bar = document.createElement('div'); bar.className = 'colbar';
+    bar.style.height = Math.max(2, Math.round(d.words / maxWords * 70)) + 'px';
+    bar.title = fmt(d.words) + ' words';
+    const lab = document.createElement('div'); lab.className = 'collab'; lab.textContent = d.label;
+    col.append(bar, lab);
+    chart.appendChild(col);
+  }
+
+  // recent transcriptions
+  const recent = $('recentList');
+  recent.innerHTML = '';
+  if (!history.length) {
+    recent.innerHTML = '<div class="hint">Nothing yet. Hold Ctrl+Win and speak.</div>';
+  } else {
+    for (const it of history.slice(0, 5)) {
+      const div = document.createElement('div');
+      div.className = 'recent';
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const words = it.text.split(/\s+/).filter(Boolean).length;
+      meta.textContent = `${new Date(it.at).toLocaleString()} · ${words} words · ${it.engine === 'groq' ? 'cloud' : 'offline'}`;
+      const text = document.createElement('div'); text.className = 'text';
+      text.textContent = it.text.length > 220 ? it.text.slice(0, 220) + '…' : it.text;
+      div.append(meta, text);
+      recent.appendChild(div);
+    }
+  }
+}
+// refresh dashboard while it's visible so a dictation shows up right away
+setInterval(() => {
+  if (document.getElementById('tab-dashboard').classList.contains('active')) renderDashboard();
+}, 5000);
+
+// --- snippets ---
+function renderSnippets() {
+  const tbody = $('snippetRows');
+  tbody.innerHTML = '';
+  (settings.snippets || []).forEach((s, i) => {
+    const tr = document.createElement('tr');
+    const t1 = document.createElement('td'); t1.textContent = s.trigger;
+    const t2 = document.createElement('td'); t2.textContent = s.expansion;
+    const t3 = document.createElement('td');
+    const del = document.createElement('button'); del.textContent = 'remove';
+    del.addEventListener('click', async () => {
+      const next = settings.snippets.slice(); next.splice(i, 1);
+      await persist({ snippets: next }); renderSnippets();
+    });
+    t3.appendChild(del);
+    tr.append(t1, t2, t3);
+    tbody.appendChild(tr);
+  });
+}
+$('addSnippet').addEventListener('click', async () => {
+  const trigger = $('snipTrigger').value.trim();
+  const expansion = $('snipExpansion').value.trim();
+  if (!trigger || !expansion) return;
+  await persist({ snippets: [...(settings.snippets || []), { trigger, expansion }] });
+  $('snipTrigger').value = ''; $('snipExpansion').value = '';
+  renderSnippets();
+});
+
+// --- microphone picker + live level meter ---
+let micStream = null, micCtx = null, micRaf = 0;
+
+async function listMics() {
+  const sel = $('micDevice');
+  // keep whatever the user last chose in this window, falling back to the saved setting
+  const keep = sel.dataset.chosen !== undefined ? sel.dataset.chosen : (settings.micDeviceId || '');
+  const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+  sel.innerHTML = '<option value="">System default</option>';
+  for (const d of devices) {
+    if (!d.deviceId || d.deviceId === 'default' || d.deviceId === 'communications') continue;
+    const opt = document.createElement('option');
+    opt.value = d.deviceId;
+    opt.textContent = d.label || 'Microphone';
+    sel.appendChild(opt);
+  }
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = '';
+}
+
+let meterTimer = 0;
+async function startMeter() {
+  stopMeter();
+  // auto-release the mic after 10s — the meter must never hold it open
+  meterTimer = setTimeout(stopMeter, 10000);
+  const btn = document.getElementById('testMic');
+  if (btn) btn.textContent = 'Testing… speak now';
+  try {
+    const id = $('micDevice').value;
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: id ? { deviceId: { exact: id } } : true
+    });
+    micCtx = new AudioContext();
+    const src = micCtx.createMediaStreamSource(micStream);
+    const an = micCtx.createAnalyser();
+    an.fftSize = 256;
+    src.connect(an);
+    const data = new Uint8Array(an.frequencyBinCount);
+    const tick = () => {
+      an.getByteFrequencyData(data);
+      const avg = data.reduce((a, b) => a + b, 0) / data.length;
+      $('micLevel').style.width = Math.min(100, avg * 1.5) + '%';
+      micRaf = requestAnimationFrame(tick);
+    };
+    tick();
+    listMics(); // labels become available once permission is active
+  } catch {
+    stopMeter();
+  }
+}
+
+function stopMeter() {
+  clearTimeout(meterTimer);
+  cancelAnimationFrame(micRaf);
+  try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch {}
+  try { if (micCtx) micCtx.close(); } catch {}
+  micStream = null; micCtx = null;
+  const lvl = document.getElementById('micLevel');
+  if (lvl) lvl.style.width = '0%';
+  const btn = document.getElementById('testMic');
+  if (btn) btn.textContent = 'Test mic';
+}
+
+$('micDevice').addEventListener('change', async () => {
+  const sel = $('micDevice');
+  sel.dataset.chosen = sel.value;
+  await persist({ micDeviceId: sel.value }); // saved immediately — no Save click needed
+  startMeter(); // brief test so the user sees the new device respond; auto-stops in 10s
+});
+$('testMic').addEventListener('click', () => { if (micStream) stopMeter(); else startMeter(); });
+$('refreshMics').addEventListener('click', () => listMics());
+window.addEventListener('beforeunload', stopMeter);
+
+// --- history ---
+async function renderHistory() {
+  const items = await kf.getHistory();
+  const list = $('historyList');
+  list.innerHTML = '';
+  if (!items.length) {
+    list.innerHTML = '<div class="hint">No dictations yet. Hold Ctrl+Win and speak.</div>';
+    return;
+  }
+  for (const it of items) {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${new Date(it.at).toLocaleString()} · ${it.engine === 'groq' ? 'cloud' : 'offline'} · click to copy`;
+    const text = document.createElement('div');
+    text.className = 'text';
+    text.textContent = it.text;
+    div.append(meta, text);
+    div.addEventListener('click', () => navigator.clipboard.writeText(it.text));
+    list.appendChild(div);
+  }
+}
+$('clearHistory').addEventListener('click', async () => {
+  await kf.clearHistory();
+  renderHistory();
+});
+
+load();
