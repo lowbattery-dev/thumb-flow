@@ -19,8 +19,14 @@ let capturing = false;
 let rafId = null;
 let idleTimer = null;
 
+let fsActive = false;
+
 function setState(state) {
-  pill.className = state;
+  // cloaked = a fullscreen app is running AND the pill is idle. Recording /
+  // processing / done states always show (Ctrl+Win during a video), then the
+  // return to idle fades the pill back out under the fullscreen app.
+  const cloaked = fsActive && state === 'idle';
+  pill.className = state + (cloaked ? ' cloaked' : '');
 }
 function backToIdle(afterMs) {
   clearTimeout(idleTimer);
@@ -209,6 +215,11 @@ function encodeWav16k(samples, inputRate) {
 
 window.thumbflow.onMessage((msg) => {
   switch (msg.state) {
+    case 'fullscreen':
+      fsActive = Boolean(msg.active);
+      // re-apply the current visual state so the cloak fades in/out smoothly
+      setState(pill.className.replace(' cloaked', '') || 'idle');
+      break;
     case 'record-start': startCapture(); break;
     case 'record-stop': stopCapture(); break;
     case 'processing': break; // already showing it

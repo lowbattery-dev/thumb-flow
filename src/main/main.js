@@ -28,6 +28,7 @@ const paste = require('./paste');
 const local = require('./local');
 const downloadLocal = require('./download-local');
 const groq = require('./groq');
+const fullscreen = require('./fullscreen');
 
 let overlayWin = null;
 let settingsWin = null;
@@ -77,7 +78,11 @@ function createOverlay() {
   overlayWin.setIgnoreMouseEvents(true, { forward: true });
   positionOverlay();
   overlayWin.loadFile(path.join(__dirname, '..', 'overlay', 'overlay.html'));
-  overlayWin.webContents.once('did-finish-load', () => overlayWin.showInactive());
+  overlayWin.webContents.once('did-finish-load', () => {
+    overlayWin.showInactive();
+    // sync fullscreen state in case the app launched while a video was already fullscreen
+    overlayWin.webContents.send('kf', { state: 'fullscreen', active: fullscreen.isFullscreen() });
+  });
   screen.on('display-metrics-changed', positionOverlay);
 }
 
@@ -136,6 +141,9 @@ function startRecording() {
   if (recording || !overlayWin) return;
   recording = true;
   positionOverlay();
+  // during fullscreen video the pill is hidden — an explicit Ctrl+Win brings it
+  // back as an overlay for this dictation only (it re-hides once idle again)
+  overlayWin.showInactive();
   overlayWin.webContents.send('kf', { state: 'record-start' });
 }
 
@@ -174,6 +182,16 @@ app.whenReady().then(async () => {
   createTray();
   applyLoginItem();
   hotkey.start({ onPress: startRecording, onRelease: stopRecording });
+
+  // While a fullscreen app runs (video, stream, game, presentation) the pill
+  // fades itself out via CSS in the renderer — the WINDOW never hides, so when
+  // fullscreen ends the pill is already in place and just fades back in.
+  // No compositor-level show/hide = no flash.
+  fullscreen.start((isFs) => {
+    if (overlayWin && !overlayWin.isDestroyed()) {
+      overlayWin.webContents.send('kf', { state: 'fullscreen', active: isFs });
+    }
+  });
 
   // BYOK: no key yet -> open the dashboard, which shows the setup banner
   if (!store.getSettings().groqApiKey) openSettings();
@@ -224,4 +242,5 @@ app.on('window-all-closed', (e) => e.preventDefault()); // tray app: keep runnin
 app.on('before-quit', () => {
   hotkey.stop();
   paste.shutdown();
+  fullscreen.stop();
 });

@@ -17,11 +17,14 @@
     border-radius: 999px;
     box-shadow: 0 4px 18px rgba(0,0,0,0.55);
     cursor: pointer;
-    transition: width .18s ease-out, height .18s ease-out, padding .18s ease-out;
+    transition: width .18s ease-out, height .18s ease-out, padding .18s ease-out, opacity .35s ease;
     /* idle size — small and subtle, like Wispr Flow */
     width: 58px; height: 15px; padding: 0 6px;
   }
   #pill:hover { border-color: rgba(255,255,255,0.35); }
+  /* fullscreen cloak: pill fades out under fullscreen video and fades back in
+     place when fullscreen ends — the window itself never hides */
+  #pill.cloaked { opacity: 0; pointer-events: none; }
   #pill.recording, #pill.processing, #pill.done, #pill.error {
     width: auto; height: 40px; padding: 0 16px; min-width: 170px;
     background: rgba(10, 10, 14, 0.92); /* stay dark while dictating for readability */
