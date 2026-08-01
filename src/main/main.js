@@ -36,7 +36,7 @@ let tray = null;
 let recording = false;
 
 const OVERLAY_W = 340;
-const OVERLAY_H = 96;
+const OVERLAY_H = 132;
 
 app.setAppUserModelId('com.reza.thumbflow'); // proper name/icon on Windows notifications
 
@@ -88,10 +88,12 @@ function createOverlay() {
 
 function positionOverlay() {
   if (!overlayWin) return;
-  const { workArea } = screen.getPrimaryDisplay();
+  // full screen bounds, not workArea: the pill sits over the taskbar near the
+  // true bottom edge of the display, like Wispr Flow's pill
+  const { bounds } = screen.getPrimaryDisplay();
   overlayWin.setBounds({
-    x: Math.round(workArea.x + (workArea.width - OVERLAY_W) / 2),
-    y: Math.round(workArea.y + workArea.height - OVERLAY_H - 4),
+    x: Math.round(bounds.x + (bounds.width - OVERLAY_W) / 2),
+    y: Math.round(bounds.y + bounds.height - OVERLAY_H),
     width: OVERLAY_W,
     height: OVERLAY_H
   });
