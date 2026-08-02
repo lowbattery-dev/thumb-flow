@@ -10,6 +10,9 @@ const store = require('./store');
 const { debugLog } = require('./log');
 
 function describeGroqError(err) {
+  if (err.name === 'AbortError' || /abort/i.test(err.message)) {
+    return { kind: 'timeout', short: 'upload timed out', detail: 'The recording took too long to upload — slow connection or very long dictation.' };
+  }
   if (err.status === 401 || err.status === 403) {
     return { kind: 'auth', short: 'API key invalid', detail: 'Your Groq API key was rejected. Open Settings (tray icon) and check it.' };
   }
@@ -105,6 +108,15 @@ async function run(wavBuffer, notify, opts = {}) {
 
   // punctuation-only / no-word transcripts (silence hallucinations) = heard nothing
   if (raw && !/[\p{L}\p{N}]/u.test(raw)) raw = '';
+
+  // Whisper's classic silence hallucinations ("Thanks for watching" et al, learned
+  // from YouTube). Only dropped when the audio was near-silent — spoken at normal
+  // volume these phrases transcribe fine.
+  const HALLUCINATIONS = /^(thank(s| you)( so much| very much)?( for watching| for listening)?|please subscribe|subscribe( to (the|my) channel)?|bye(-| )?bye|bye|you|so|see you( next time| later)?)[.!,\s]*$/i;
+  if (raw && rms < 0.008 && HALLUCINATIONS.test(raw.trim())) {
+    debugLog('dropped silence hallucination:', raw);
+    raw = '';
+  }
   debugLog('transcribed', `engine=${engine || 'none'}`, `chars=${raw.length}`, raw ? '' : '(EMPTY)');
 
   if (!raw) {

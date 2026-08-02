@@ -13,6 +13,7 @@ while ($true) {
   $line = [Console]::In.ReadLine()
   if ($null -eq $line) { break }
   if ($line -eq 'paste') { $ws.SendKeys('^v'); [Console]::Out.WriteLine('ok'); [Console]::Out.Flush() }
+  elseif ($line -eq 'dummy') { $ws.SendKeys('{F16}') }
 }`;
   helper = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
     stdio: ['pipe', 'pipe', 'ignore'],
@@ -54,9 +55,17 @@ async function pasteText(text) {
   return pasted;
 }
 
+// Tap a harmless key (F16) while Ctrl+Win are held. Windows only opens the
+// Start menu on a Win-key release if no other key went DOWN during the hold —
+// this dummy press guarantees one, so push-to-talk never triggers Start.
+function sendDummyKey() {
+  const h = ensureHelper();
+  if (h) { try { h.stdin.write('dummy\n'); } catch { /* helper died, harmless */ } }
+}
+
 function shutdown() {
   if (helper && helper.exitCode === null) helper.kill();
   helper = null;
 }
 
-module.exports = { pasteText, shutdown };
+module.exports = { pasteText, sendDummyKey, shutdown };

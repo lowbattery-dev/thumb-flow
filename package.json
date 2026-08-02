@@ -1,6 +1,6 @@
 {
   "name": "thumbflow",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Thumb Flow — local Wispr Flow-style voice dictation for Windows. Hold Ctrl+Win or click the pill, speak, get clean text pasted anywhere.",
   "main": "src/main/main.js",
   "scripts": {

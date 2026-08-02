@@ -139,19 +139,31 @@ function applyLoginItem() {
   app.setLoginItemSettings({ openAtLogin: Boolean(wanted) });
 }
 
+let recordingWatchdog = null;
+
 function startRecording() {
   if (recording || !overlayWin) return;
   recording = true;
+  // dummy keypress while Ctrl+Win are held stops Windows from opening the
+  // Start menu when the Win key is released after dictating
+  paste.sendDummyKey();
   positionOverlay();
   // during fullscreen video the pill is hidden — an explicit Ctrl+Win brings it
   // back as an overlay for this dictation only (it re-hides once idle again)
   overlayWin.showInactive();
   overlayWin.webContents.send('kf', { state: 'record-start' });
+  // watchdog: if a key-release event is ever missed by the global hook, stop
+  // after 2 minutes so the microphone can never stay on indefinitely
+  clearTimeout(recordingWatchdog);
+  recordingWatchdog = setTimeout(() => {
+    if (recording) stopRecording();
+  }, 120000);
 }
 
 function stopRecording() {
   if (!recording || !overlayWin) return;
   recording = false;
+  clearTimeout(recordingWatchdog);
   overlayWin.webContents.send('kf', { state: 'record-stop' });
 }
 

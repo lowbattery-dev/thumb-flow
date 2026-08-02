@@ -31,7 +31,30 @@ async function testKey(apiKey) {
   }
 }
 
+// Retry transient failures (network blips, Wi-Fi waking, 5xx) before giving up —
+// a single failed request must not surface as "offline" to the user.
+async function withRetry(makeAttempt, attempts = 3) {
+  let lastErr;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await makeAttempt();
+    } catch (err) {
+      lastErr = err;
+      const retriable = !err.status || err.status >= 500;
+      if (!retriable || attempt === attempts - 1) throw err;
+      await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 async function transcribe(wavBuffer, settings) {
+  // long recordings = large uploads: retry once, not twice, so a genuinely slow
+  // link fails fast enough to fall back instead of "buffering forever"
+  return withRetry(() => transcribeOnce(wavBuffer, settings), 2);
+}
+
+async function transcribeOnce(wavBuffer, settings) {
   const form = new FormData();
   form.append('file', new Blob([wavBuffer], { type: 'audio/wav' }), 'audio.wav');
   form.append('model', settings.transcriptionModel || 'whisper-large-v3-turbo');
@@ -46,11 +69,16 @@ async function transcribe(wavBuffer, settings) {
     form.append('prompt', 'Vocabulary: ' + settings.dictionary.join(', '));
   }
 
+  // timeout scales with recording length: a flat 30s meant long dictations
+  // could never finish uploading on slower connections and read as "offline"
+  const audioSeconds = wavBuffer.length / 32000; // 16kHz mono 16-bit
+  const timeoutMs = Math.min(180000, 30000 + Math.ceil(audioSeconds * 1500));
+
   const res = await fetchWithTimeout(`${API_BASE}/audio/transcriptions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${settings.groqApiKey}` },
     body: form
-  }, 30000);
+  }, timeoutMs);
 
   captureLimits('audio', res);
   if (!res.ok) {
@@ -72,6 +100,10 @@ async function transcribe(wavBuffer, settings) {
 }
 
 async function chat(messages, settings, model) {
+  return withRetry(() => chatOnce(messages, settings, model));
+}
+
+async function chatOnce(messages, settings, model) {
   // size max_tokens to the input: Groq counts requested max_tokens against the
   // per-minute token quota, so a fixed big number burns the free tier for nothing
   const inputChars = messages.reduce((n, m) => n + (m.content || '').length, 0);
