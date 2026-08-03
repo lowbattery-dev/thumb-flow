@@ -111,12 +111,26 @@ function stopBars() {
   bars.forEach(b => b.style.height = '8px');
 }
 
+// Opening the mic takes a few hundred ms. If the hotkey is released during that
+// window, the stop must still win — otherwise the freshly opened stream is
+// orphaned and the OS mic indicator stays on forever (the "mic stays on" bug).
+let opening = false;
+let session = 0;
+
 async function startCapture() {
   clearTimeout(idleTimer);
+  const mySession = ++session;
+  opening = true;
   try {
     setState('recording');
     chunks = [];
     await openMic();
+    if (mySession !== session) {
+      // released before the mic finished opening — close it, don't record
+      closeMic();
+      setState('idle');
+      return;
+    }
     capturing = true;
     drawBars();
   } catch (err) {
@@ -125,11 +139,14 @@ async function startCapture() {
     label.textContent = 'mic access failed';
     window.thumbflow.audioError('Mic access failed: ' + err.message);
     backToIdle(3000);
+  } finally {
+    opening = false;
   }
 }
 
 function stopCapture() {
-  if (!capturing) { closeMic(); return; }
+  session++; // invalidates any startCapture still waiting on openMic
+  if (!capturing) { closeMic(); setState('idle'); return; }
   capturing = false;
   stopBars();
 
@@ -212,6 +229,12 @@ function encodeWav16k(samples, inputRate) {
   new Int16Array(buffer, 44).set(out);
   return buffer;
 }
+
+// Janitor: whatever else ever goes wrong, an open mic with no dictation in
+// progress gets force-released within 5 seconds.
+setInterval(() => {
+  if (!capturing && !opening && mediaStream) closeMic();
+}, 5000);
 
 window.thumbflow.onMessage((msg) => {
   switch (msg.state) {
