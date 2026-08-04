@@ -83,21 +83,48 @@ function createOverlay() {
     // sync fullscreen state in case the app launched while a video was already fullscreen
     overlayWin.webContents.send('kf', { state: 'fullscreen', active: fullscreen.isFullscreen() });
   });
-  screen.on('display-metrics-changed', positionOverlay);
+  // Reposition on ANY display change (laptop<->monitor switches fire added/removed,
+  // not just metrics-changed), and re-assert after Windows finishes its own async
+  // window shuffling during the transition — otherwise the pill drifts upward
+  // until the next dictation.
+  const onDisplayChange = () => {
+    positionOverlay();
+    setTimeout(positionOverlay, 1000);
+    setTimeout(positionOverlay, 2500);
+  };
+  screen.on('display-metrics-changed', onDisplayChange);
+  screen.on('display-added', onDisplayChange);
+  screen.on('display-removed', onDisplayChange);
 }
 
-function positionOverlay() {
-  if (!overlayWin) return;
+function expectedOverlayBounds() {
   // full screen bounds, not workArea: the pill sits over the taskbar near the
   // true bottom edge of the display, like Wispr Flow's pill
   const { bounds } = screen.getPrimaryDisplay();
-  overlayWin.setBounds({
+  return {
     x: Math.round(bounds.x + (bounds.width - OVERLAY_W) / 2),
     y: Math.round(bounds.y + bounds.height - OVERLAY_H),
     width: OVERLAY_W,
     height: OVERLAY_H
-  });
+  };
 }
+
+function positionOverlay() {
+  if (!overlayWin) return;
+  overlayWin.setBounds(expectedOverlayBounds());
+}
+
+// Position guard: if anything ever moves the pill (display switch edge cases,
+// sleep/resume, driver events), restore it within seconds. A pure comparison
+// when nothing moved — does no work in the normal case.
+setInterval(() => {
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  const want = expectedOverlayBounds();
+  const have = overlayWin.getBounds();
+  if (have.x !== want.x || have.y !== want.y || have.width !== want.width || have.height !== want.height) {
+    overlayWin.setBounds(want);
+  }
+}, 5000);
 
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) {
