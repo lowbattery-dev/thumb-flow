@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -253,6 +253,21 @@ ipcMain.on('audio-error', (_e, message) => {
 ipcMain.on('toggle-record', () => {
   if (recording) stopRecording(); else startRecording();
 });
+// a new audio input was plugged in — toast from the notification corner;
+// clicking it opens Settings where the new device is already listed
+let lastMicToast = 0;
+ipcMain.on('mic-added', (_e, labels) => {
+  if (!Array.isArray(labels) || !labels.length || !Notification.isSupported()) return;
+  if (Date.now() - lastMicToast < 5000) return; // one plug-in, one toast
+  lastMicToast = Date.now();
+  const n = new Notification({
+    title: 'New microphone detected',
+    body: `${labels.join(', ')} is now available. Click to open Settings and switch to it.`
+  });
+  n.on('click', openSettings);
+  n.show();
+});
+
 ipcMain.on('set-mouse-ignore', (_e, ignore) => {
   if (overlayWin && !overlayWin.isDestroyed()) {
     overlayWin.setIgnoreMouseEvents(Boolean(ignore), { forward: true });

@@ -270,6 +270,8 @@ $('micDevice').addEventListener('change', async () => {
 });
 $('testMic').addEventListener('click', () => { if (micStream) stopMeter(); else startMeter(); });
 $('refreshMics').addEventListener('click', () => listMics());
+// plugged-in / removed devices show up in the dropdown automatically
+navigator.mediaDevices.addEventListener('devicechange', () => listMics());
 window.addEventListener('beforeunload', stopMeter);
 
 // --- history ---

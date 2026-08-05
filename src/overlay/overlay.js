@@ -230,6 +230,34 @@ function encodeWav16k(samples, inputRate) {
   return buffer;
 }
 
+// New-microphone detection: snapshot the audio inputs, and when the device set
+// changes, report only ADDED mics to the main process (which shows the toast).
+// Debounced — one physical plug-in fires several devicechange events.
+let knownMicIds = null;
+let micScanTimer = 0;
+
+async function snapshotMics() {
+  const inputs = (await navigator.mediaDevices.enumerateDevices())
+    .filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+  return new Map(inputs.map(d => [d.deviceId, d.label || 'Microphone']));
+}
+
+snapshotMics().then(m => { knownMicIds = m; }).catch(() => {});
+
+navigator.mediaDevices.addEventListener('devicechange', () => {
+  clearTimeout(micScanTimer);
+  micScanTimer = setTimeout(async () => {
+    try {
+      const now = await snapshotMics();
+      if (knownMicIds) {
+        const added = [...now.entries()].filter(([id]) => !knownMicIds.has(id)).map(([, label]) => label);
+        if (added.length) window.thumbflow.micAdded(added);
+      }
+      knownMicIds = now;
+    } catch { /* enumeration hiccup — next devicechange retries */ }
+  }, 600);
+});
+
 // Janitor: whatever else ever goes wrong, an open mic with no dictation in
 // progress gets force-released within 5 seconds.
 setInterval(() => {
