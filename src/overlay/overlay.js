@@ -33,6 +33,12 @@ function backToIdle(afterMs) {
   idleTimer = setTimeout(() => setState('idle'), afterMs);
 }
 
+// hotkey hint speaks the platform's language (Ctrl+Win / Cmd+Control / Ctrl+Super)
+window.thumbflow.getAppInfo().then((info) => {
+  const tip = document.getElementById('tip');
+  if (tip && info.hotkeyLabel) tip.textContent = `Press ${info.hotkeyLabel.replace(/\+/g, ' + ')} to dictate`;
+}).catch(() => { /* fallback text stays */ });
+
 // The window is click-through except when the cursor is over the pill itself.
 pill.addEventListener('mouseenter', () => window.thumbflow.setMouseIgnore(false));
 pill.addEventListener('mouseleave', () => window.thumbflow.setMouseIgnore(true));

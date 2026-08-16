@@ -36,6 +36,8 @@ function findModel() {
 }
 
 function isAvailable() {
+  // offline fallback ships Windows binaries only for now
+  if (process.platform !== 'win32') return false;
   return Boolean(findBinary() && findModel());
 }
 

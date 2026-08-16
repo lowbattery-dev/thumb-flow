@@ -39,6 +39,10 @@ async function latestBinAsset() {
 }
 
 async function install(progress, modelSize = 'small') {
+  if (process.platform !== 'win32') {
+    progress('The offline model is currently Windows-only.');
+    return { ok: false, reason: 'Offline model is currently Windows-only' };
+  }
   if (installing) return { ok: false, reason: 'Install already running' };
   installing = true;
   try {

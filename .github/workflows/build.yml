@@ -1,0 +1,71 @@
+name: Build installers
+
+# Builds Thumb Flow for Windows, macOS and Linux on each platform's own runner,
+# smoke-testing the app on every OS before packaging. Trigger manually from the
+# Actions tab, or by pushing a version tag like v1.5.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win nsis
+          - os: macos-latest
+            args: --mac
+          - os: ubuntu-latest
+            args: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Linux display + build deps
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libx11-dev libxkbcommon-x11-0
+
+      # Smoke test on the real OS: the app must boot Electron, load every module,
+      # run the audio gates and reach the BYOK gate (exit 1 = "no API key set",
+      # which is the expected, correct result on a machine with no key).
+      - name: Smoke test (app boots and pipeline runs)
+        shell: bash
+        run: |
+          set +e
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a npx electron . --selftest test/fixtures/tone.wav
+          else
+            npx electron . --selftest test/fixtures/tone.wav
+          fi
+          code=$?
+          echo "selftest exit code: $code"
+          if [ "$code" != "0" ] && [ "$code" != "1" ]; then
+            echo "app failed to boot or crashed"; exit 1
+          fi
+
+      - name: Build installers
+        run: npx electron-builder ${{ matrix.args }}
+        env:
+          # no Apple certificate — produce an unsigned mac build
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbflow-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error

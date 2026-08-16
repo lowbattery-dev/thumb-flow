@@ -1,12 +1,14 @@
 {
   "name": "thumbflow",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Thumb Flow — local Wispr Flow-style voice dictation for Windows. Hold Ctrl+Win or click the pill, speak, get clean text pasted anywhere.",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "setup-local": "node scripts/setup-local.mjs",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "author": "Rezwan Kabir",
   "license": "MIT",
@@ -35,7 +37,24 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
-    "copyright": "Copyright (c) 2026 Rezwan Kabir"
+    "copyright": "Copyright (c) 2026 Rezwan Kabir",
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "maintainer": "Rezwan Kabir <rezwanksayeem@gmail.com>"
+    }
   },
   "dependencies": {
     "uiohook-napi": "^1.5.4"

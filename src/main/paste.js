@@ -1,8 +1,10 @@
-// Injects final text into whatever app has focus: clipboard swap + Ctrl+V.
-// A persistent PowerShell helper avoids ~500ms process-spawn latency on every paste.
+// Injects final text into whatever app has focus: clipboard swap + paste keystroke.
+// Per-OS: Windows uses a persistent PowerShell helper (avoids ~500ms spawn latency),
+// macOS sends Cmd+V via AppleScript, Linux tries xdotool (X11) then wtype (Wayland).
 const { clipboard } = require('electron');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 
+const PLATFORM = process.platform;
 let helper = null;
 
 function ensureHelper() {
@@ -24,6 +26,22 @@ while ($true) {
 }
 
 function sendPasteKeystroke() {
+  if (PLATFORM === 'darwin') {
+    return new Promise((resolve) => {
+      execFile('osascript',
+        ['-e', 'tell application "System Events" to keystroke "v" using command down'],
+        { timeout: 5000 }, (err) => resolve(!err));
+    });
+  }
+  if (PLATFORM === 'linux') {
+    return new Promise((resolve) => {
+      execFile('xdotool', ['key', '--clearmodifiers', 'ctrl+v'], { timeout: 5000 }, (err) => {
+        if (!err) return resolve(true);
+        // Wayland fallback
+        execFile('wtype', ['-M', 'ctrl', 'v', '-m', 'ctrl'], { timeout: 5000 }, (err2) => resolve(!err2));
+      });
+    });
+  }
   return new Promise((resolve) => {
     const h = ensureHelper();
     if (!h) return resolve(false);
@@ -58,7 +76,9 @@ async function pasteText(text) {
 // Tap a harmless key (F16) while Ctrl+Win are held. Windows only opens the
 // Start menu on a Win-key release if no other key went DOWN during the hold —
 // this dummy press guarantees one, so push-to-talk never triggers Start.
+// Windows-only concern: macOS/Linux have no equivalent behavior.
 function sendDummyKey() {
+  if (PLATFORM !== 'win32') return;
   const h = ensureHelper();
   if (h) { try { h.stdin.write('dummy\n'); } catch { /* helper died, harmless */ } }
 }

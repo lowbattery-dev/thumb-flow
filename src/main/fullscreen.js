@@ -9,6 +9,9 @@ let helper = null;
 let lastFullscreen = null;
 
 function start(onChange) {
+  // Windows-only (SHQueryUserNotificationState). On macOS/Linux the pill simply
+  // stays visible during fullscreen apps — dictation is unaffected.
+  if (process.platform !== 'win32') return;
   const script = `
 Add-Type -Namespace Win32 -Name Quns -MemberDefinition '[DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);'
 while ($true) {

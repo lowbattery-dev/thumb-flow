@@ -38,6 +38,12 @@ let recording = false;
 const OVERLAY_W = 340;
 const OVERLAY_H = 132;
 
+// same physical chord everywhere — the label just speaks each platform's language
+// (the hook watches Ctrl+Meta; Meta is Win on Windows, Cmd on Mac, Super on Linux)
+const HOTKEY_LABEL = process.platform === 'darwin' ? 'Cmd+Control'
+  : process.platform === 'linux' ? 'Ctrl+Super'
+  : 'Ctrl+Win';
+
 app.setAppUserModelId('com.reza.thumbflow'); // proper name/icon on Windows notifications
 
 // --selftest <wav-path>: run the real pipeline (transcribe + cleanup, no paste)
@@ -148,7 +154,7 @@ function openSettings() {
 function createTray() {
   const icon = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'assets', 'icon.png'));
   tray = new Tray(icon.resize({ width: 16, height: 16 }));
-  tray.setToolTip('Thumb Flow — hold Ctrl+Win or click the pill to dictate');
+  tray.setToolTip(`Thumb Flow — hold ${HOTKEY_LABEL} or click the pill to dictate`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: `Thumb Flow v${app.getVersion()}`, enabled: false },
     { label: 'Developed by Rezwan Kabir', enabled: false },
@@ -162,8 +168,25 @@ function createTray() {
 }
 
 function applyLoginItem() {
-  const wanted = store.getSettings().launchAtStartup;
-  app.setLoginItemSettings({ openAtLogin: Boolean(wanted) });
+  const wanted = Boolean(store.getSettings().launchAtStartup);
+  if (process.platform === 'linux') {
+    // Linux has no login-item API — use the freedesktop autostart convention
+    try {
+      const dir = path.join(app.getPath('home'), '.config', 'autostart');
+      const desktopFile = path.join(dir, 'thumbflow.desktop');
+      if (wanted) {
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(desktopFile,
+          `[Desktop Entry]\nType=Application\nName=Thumb Flow\nExec="${process.execPath}"\nX-GNOME-Autostart-enabled=true\n`);
+      } else {
+        fs.rmSync(desktopFile, { force: true });
+      }
+    } catch (err) {
+      console.error('[thumbflow] autostart update failed:', err.message);
+    }
+    return;
+  }
+  app.setLoginItemSettings({ openAtLogin: wanted });
 }
 
 let recordingWatchdog = null;
@@ -289,7 +312,13 @@ ipcMain.handle('install-local', async (e) => {
   const progress = (msg) => { try { e.sender.send('local-progress', msg); } catch { /* window closed */ } };
   return downloadLocal.install(progress);
 });
-ipcMain.handle('get-app-info', () => ({ name: 'Thumb Flow', version: app.getVersion(), author: 'Rezwan Kabir' }));
+ipcMain.handle('get-app-info', () => ({
+  name: 'Thumb Flow',
+  version: app.getVersion(),
+  author: 'Rezwan Kabir',
+  platform: process.platform,
+  hotkeyLabel: HOTKEY_LABEL
+}));
 ipcMain.handle('open-external', (_e, url) => {
   if (/^https:\/\//.test(url)) shell.openExternal(url);
 });

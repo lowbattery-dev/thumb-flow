@@ -23,7 +23,11 @@ $('bannerToSettings').addEventListener('click', (e) => { e.preventDefault(); sho
 
 async function load() {
   settings = await kf.getSettings();
-  try { $('appVersion').textContent = 'v' + (await kf.getAppInfo()).version; } catch { /* footer stays version-less */ }
+  try {
+    const info = await kf.getAppInfo();
+    $('appVersion').textContent = 'v' + info.version;
+    if (info.hotkeyLabel) $('hotkeyLabel').textContent = info.hotkeyLabel.replace(/\+/g, ' + ');
+  } catch { /* header keeps defaults */ }
   $('apiKey').value = settings.groqApiKey || '';
   $('tone').value = settings.tone || 'casual';
   // stored value may be an old free-text entry ("English"); fall back to auto-detect
