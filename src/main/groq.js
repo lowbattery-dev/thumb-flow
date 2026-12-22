@@ -4,8 +4,55 @@
 const { net } = require('electron');
 const store = require('./store');
 const { normalizeLanguage } = require('./lang');
+const { debugLog } = require('./log');
 
 const API_BASE = 'https://api.groq.com/openai/v1';
+
+// Groq retires models with a few weeks' notice, and free-tier quotas are counted
+// per model. So each stage has an ordered list: when one model is retired or out
+// of quota the next takes over, instead of the feature silently switching off.
+const CLEANUP_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
+const TRANSCRIBE_MODELS = ['whisper-large-v3', 'whisper-large-v3-turbo'];
+
+// model -> timestamp until which it should be skipped
+const benched = new Map();
+const isModelGone = (err) => err.status === 404
+  || (err.status === 400 && /model_(not_found|decommissioned)|decommissioned/i.test(err.message));
+const canTryNextModel = (err) => isModelGone(err) || err.status === 429 || err.status === 413;
+
+function bench(model, err) {
+  const ms = isModelGone(err) ? 6 * 3600e3
+    : err.status === 429 ? Math.min(3600e3, Math.max(5, err.retryAfter || 20) * 1000)
+    : 0; // 413 = this request was too large for this model; the next one may fit
+  if (ms) benched.set(model, Date.now() + ms);
+}
+
+async function withModels(models, attempt) {
+  const unique = [...new Set(models.filter(Boolean))];
+  const ready = unique.filter(m => (benched.get(m) || 0) < Date.now());
+  let lastErr;
+  for (const model of ready.length ? ready : unique) {
+    try {
+      return await attempt(model);
+    } catch (err) {
+      lastErr = err;
+      if (!canTryNextModel(err)) throw err;
+      bench(model, err);
+      debugLog('groq: model unavailable', model, String(err.status));
+    }
+  }
+  throw lastErr;
+}
+
+// Last resort when every known cleanup model has been retired: ask Groq what this
+// key can use today and pick a general chat model.
+async function discoverChatModels(apiKey) {
+  const res = await request(`${API_BASE}/models`, { headers: { Authorization: `Bearer ${apiKey}` } }, 8000);
+  if (!res.ok) return [];
+  return (JSON.parse(res.body).data || []).map(m => m.id)
+    .filter(id => !/whisper|guard|orpheus|tts|allam|compound|embed/i.test(id))
+    .slice(0, 3);
+}
 
 // Snapshot the x-ratelimit-* headers Groq sends with every response, so the
 // dashboard can show live "remaining today" numbers per user key.
@@ -20,7 +67,7 @@ function captureLimits(kind, res) {
 // Cheap key validation for the settings screen.
 async function testKey(apiKey) {
   try {
-    const res = await fetchWithTimeout(`${API_BASE}/models`, {
+    const res = await request(`${API_BASE}/models`, {
       headers: { Authorization: `Bearer ${apiKey}` }
     }, 10000);
     if (res.ok) return { ok: true };
@@ -51,13 +98,14 @@ async function withRetry(makeAttempt, attempts = 3) {
 async function transcribe(wavBuffer, settings) {
   // long recordings = large uploads: retry once, not twice, so a genuinely slow
   // link fails fast enough to fall back instead of "buffering forever"
-  return withRetry(() => transcribeOnce(wavBuffer, settings), 2);
+  return withModels([settings.transcriptionModel, ...TRANSCRIBE_MODELS],
+    (model) => withRetry(() => transcribeOnce(wavBuffer, settings, model), 2));
 }
 
-async function transcribeOnce(wavBuffer, settings) {
+async function transcribeOnce(wavBuffer, settings, model) {
   const form = new FormData();
   form.append('file', new Blob([wavBuffer], { type: 'audio/wav' }), 'audio.wav');
-  form.append('model', settings.transcriptionModel || 'whisper-large-v3-turbo');
+  form.append('model', model);
   // verbose_json exposes per-segment no-speech confidence, used to drop
   // hallucinated segments (Whisper invents phrases like "Thank you." on silence)
   form.append('response_format', 'verbose_json');
@@ -74,7 +122,7 @@ async function transcribeOnce(wavBuffer, settings) {
   const audioSeconds = wavBuffer.length / 32000; // 16kHz mono 16-bit
   const timeoutMs = Math.min(180000, 30000 + Math.ceil(audioSeconds * 1500));
 
-  const res = await fetchWithTimeout(`${API_BASE}/audio/transcriptions`, {
+  const res = await request(`${API_BASE}/audio/transcriptions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${settings.groqApiKey}` },
     body: form
@@ -82,11 +130,9 @@ async function transcribeOnce(wavBuffer, settings) {
 
   captureLimits('audio', res);
   if (!res.ok) {
-    const err = new Error(`Groq transcription failed (${res.status}): ${await safeText(res)}`);
-    err.status = res.status;
-    throw err;
+    throw httpError('transcription', res);
   }
-  const data = await res.json();
+  const data = JSON.parse(res.body);
   if (Array.isArray(data.segments) && data.segments.length) {
     // Drop only near-certain hallucinated segments. Anything stricter deletes
     // real (quiet/accented) speech — silence never reaches the API anyway,
@@ -99,52 +145,71 @@ async function transcribeOnce(wavBuffer, settings) {
   return (data.text || '').trim();
 }
 
-async function chat(messages, settings, model) {
-  return withRetry(() => chatOnce(messages, settings, model));
+// textLength = characters of transcript, used to size the reply budget.
+async function chat(messages, settings, textLength) {
+  const attempt = (model) => withRetry(() => chatOnce(messages, settings, model, textLength), 2);
+  try {
+    return await withModels([settings.llmModel, ...CLEANUP_MODELS], attempt);
+  } catch (err) {
+    if (!isModelGone(err)) throw err;
+    const found = await discoverChatModels(settings.groqApiKey);
+    if (!found.length) throw err;
+    return withModels(found, attempt);
+  }
 }
 
-async function chatOnce(messages, settings, model) {
-  // size max_tokens to the input: Groq counts requested max_tokens against the
-  // per-minute token quota, so a fixed big number burns the free tier for nothing
-  const inputChars = messages.reduce((n, m) => n + (m.content || '').length, 0);
-  const maxTokens = Math.min(8000, Math.max(400, Math.ceil(inputChars / 3) * 2));
+async function chatOnce(messages, settings, model, textLength) {
+  // Size the reply budget to the dictation: Groq counts it against the
+  // per-minute token quota. The output is about as long as the input (scripts
+  // like Bengali need ~1 token per character), plus room for brief reasoning.
+  const maxTokens = Math.min(6000, 700 + Math.ceil(textLength * (textLength > 1500 ? 0.6 : 1)));
 
-  const res = await fetchWithTimeout(`${API_BASE}/chat/completions`, {
+  const res = await request(`${API_BASE}/chat/completions`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${settings.groqApiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: model || settings.llmModel || 'llama-3.3-70b-versatile',
+      model,
       messages,
       temperature: 0,
-      max_tokens: maxTokens
+      max_completion_tokens: maxTokens,
+      // these are reasoning models; light cleanup needs almost none of it
+      ...(/gpt-oss|qwen3/.test(model) ? { reasoning_effort: 'low', reasoning_format: 'hidden' } : {})
     })
-  }, 30000);
+  }, 15000);
 
   captureLimits('chat', res);
   if (!res.ok) {
-    const err = new Error(`Groq chat failed (${res.status}): ${await safeText(res)}`);
-    err.status = res.status;
-    throw err;
+    throw httpError('chat', res);
   }
-  const data = await res.json();
-  return (data.choices?.[0]?.message?.content || '').trim();
+  const choice = JSON.parse(res.body).choices?.[0];
+  // a reply cut off by the token limit would silently lose the end of the dictation
+  if (choice?.finish_reason === 'length') throw new Error('cleanup reply was truncated');
+  return (choice?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
 
-async function fetchWithTimeout(url, opts, ms) {
+// Fetch + read the whole body under ONE deadline. Timing only the headers let a
+// connection that died mid-reply (typically across sleep) hang the dictation,
+// and the pill, on "transcribing…" forever.
+async function request(url, opts, ms) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
-    return await net.fetch(url, { ...opts, signal: ctrl.signal });
+    const res = await net.fetch(url, { ...opts, signal: ctrl.signal });
+    const body = await res.text();
+    return { ok: res.ok, status: res.status, headers: res.headers, body };
   } finally {
     clearTimeout(t);
   }
 }
 
-async function safeText(res) {
-  try { return await res.text(); } catch { return '<no body>'; }
+function httpError(stage, res) {
+  const err = new Error(`Groq ${stage} failed (${res.status}): ${res.body}`);
+  err.status = res.status;
+  err.retryAfter = Number(res.headers.get('retry-after')) || 0;
+  return err;
 }
 
 module.exports = { transcribe, chat, testKey };

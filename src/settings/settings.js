@@ -88,8 +88,13 @@ $('installLocal').addEventListener('click', async () => {
 kf.onLocalProgress((msg) => { $('localProgress').textContent = msg; });
 
 // --- dashboard ---
-const FREE_REQ_PER_DAY = 2000;
-const FREE_AUDIO_SEC_PER_DAY = 28800;
+// Fallbacks until Groq reports this key's real limits with the first dictation
+// (Groq free tier, December 2026).
+const FREE_REQ_PER_DAY = 100;
+const FREE_AUDIO_SEC_PER_DAY = 7200;
+
+// same local-day key the main process writes
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function setMeter(fillEl, labelEl, used, max, labelText) {
   const pct = Math.min(100, (used / max) * 100);
@@ -101,11 +106,12 @@ function setMeter(fillEl, labelEl, used, max, labelText) {
 async function renderDashboard() {
   const usage = await kf.getUsage();
   const history = await kf.getHistory();
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = dayKey(new Date());
   const today = usage.days[todayKey] || { dictations: 0, words: 0, audioSeconds: 0, groq: 0, local: 0 };
 
-  let allWords = 0, allDict = 0;
-  for (const d of Object.values(usage.days)) { allWords += d.words; allDict += d.dictations; }
+  let allWords = 0;
+  if (usage.total) allWords = usage.total.words;
+  else for (const d of Object.values(usage.days)) allWords += d.words;
 
   $('stWordsToday').textContent = fmt(today.words);
   $('stDictToday').textContent = fmt(today.dictations);
@@ -114,18 +120,19 @@ async function renderDashboard() {
   const savedMin = Math.max(0, Math.round(allWords / 40 - allWords / 150));
   $('stTimeSaved').textContent = savedMin >= 60 ? (savedMin / 60).toFixed(1) + ' h' : savedMin + ' min';
 
-  setMeter($('mReqFill'), $('mReqLabel'), today.groq, FREE_REQ_PER_DAY,
-    `${fmt(today.groq)} / ${fmt(FREE_REQ_PER_DAY)} per day`);
+  const lim = usage.limits && usage.limits.audio;
+  const reqPerDay = Number(lim && lim['x-ratelimit-limit-requests']) || FREE_REQ_PER_DAY;
+  setMeter($('mReqFill'), $('mReqLabel'), today.groq, reqPerDay,
+    `${fmt(today.groq)} / ${fmt(reqPerDay)} per day, per model`);
   setMeter($('mAudFill'), $('mAudLabel'), today.audioSeconds, FREE_AUDIO_SEC_PER_DAY,
-    `${(today.audioSeconds / 60).toFixed(1)} / 480 min per day`);
+    `${(today.audioSeconds / 60).toFixed(1)} / ${FREE_AUDIO_SEC_PER_DAY / 60} min per day, per model`);
 
   // live remaining numbers from Groq's own rate-limit headers
-  const lim = usage.limits && usage.limits.audio;
   if (lim) {
     const parts = [];
     if (lim['x-ratelimit-remaining-requests']) parts.push(`${fmt(Number(lim['x-ratelimit-remaining-requests']))} requests left`);
     const remSec = lim['x-ratelimit-remaining-audio-seconds'] || lim['x-ratelimit-remaining-seconds'];
-    if (remSec) parts.push(`${Math.round(Number(remSec) / 60)} audio minutes left`);
+    if (remSec) parts.push(`${Math.round(Number(remSec) / 60)} audio minutes left this hour`);
     if (parts.length) {
       $('liveLimits').textContent = `Groq reports: ${parts.join(' · ')} (as of ${new Date(lim.at).toLocaleTimeString()})`;
     }
@@ -137,7 +144,7 @@ async function renderDashboard() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = dayKey(d);
     days.push({ label: d.toLocaleDateString(undefined, { weekday: 'short' }), words: (usage.days[key] || {}).words || 0 });
   }
   const maxWords = Math.max(1, ...days.map(d => d.words));

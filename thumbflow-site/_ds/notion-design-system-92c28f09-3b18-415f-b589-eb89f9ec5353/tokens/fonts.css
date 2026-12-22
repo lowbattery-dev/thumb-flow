@@ -1,0 +1,38 @@
+/* ============================================================
+   NotionInter — proprietary tuning of the open-source Inter.
+   SUBSTITUTE: Inter (Fontsource CDN). Apply the negative
+   letter-spacing values from typography.css explicitly to
+   approximate NotionInter's display tightness.
+   ============================================================ */
+
+@font-face {
+  font-family: "NotionInter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "NotionInter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "NotionInter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "NotionInter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.woff2") format("woff2");
+}

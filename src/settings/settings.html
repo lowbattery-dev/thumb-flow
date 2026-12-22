@@ -122,16 +122,16 @@
       <div class="card"><div class="num" id="stTimeSaved">0 min</div><div class="cap">est. typing time saved</div></div>
     </div>
 
-    <h2>Today's free-tier usage (your Groq key)</h2>
+    <h2>Today's usage (your Groq key)</h2>
     <div class="meter">
-      <div class="top"><span>Transcriptions</span><span id="mReqLabel">0 / 2,000 per day</span></div>
+      <div class="top"><span>Transcriptions</span><span id="mReqLabel">0</span></div>
       <div class="bar"><div class="fill" id="mReqFill" style="width:0%"></div></div>
     </div>
     <div class="meter">
-      <div class="top"><span>Audio minutes</span><span id="mAudLabel">0 / 480 per day</span></div>
+      <div class="top"><span>Audio minutes</span><span id="mAudLabel">0 min</span></div>
       <div class="bar"><div class="fill" id="mAudFill" style="width:0%"></div></div>
     </div>
-    <div class="hint" id="liveLimits">Live remaining-quota numbers appear here after your first dictation.</div>
+    <div class="hint" id="liveLimits">Your remaining Groq quota appears here after your first dictation.</div>
 
     <h2>Last 7 days (words)</h2>
     <div id="chart"></div>
@@ -150,7 +150,7 @@
     <div class="hint">
       Every user brings their own free key from
       <a class="link" data-url="https://console.groq.com/keys">console.groq.com/keys</a>.
-      The key is stored only on this computer and is used for whisper-large-v3-turbo transcription
+      The key is stored only on this computer and is used for Whisper large-v3 transcription
       plus the AI cleanup step (fillers removed, "scratch that" corrections applied, snippets expanded).
     </div>
 

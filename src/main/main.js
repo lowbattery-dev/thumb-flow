@@ -1,10 +1,11 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session, Notification } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session, Notification, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 // One shared data folder for dev and installed builds, and migrate anything
 // saved under the app's old name (Kabirflow) so keys/history/stats survive.
-const dataDir = path.join(app.getPath('appData'), 'Thumb Flow');
+// (THUMBFLOW_DATA_DIR points test runs at a throwaway folder.)
+const dataDir = process.env.THUMBFLOW_DATA_DIR || path.join(app.getPath('appData'), 'Thumb Flow');
 app.setPath('userData', dataDir);
 try {
   const oldDir = path.join(app.getPath('appData'), 'Kabirflow');
@@ -29,14 +30,16 @@ const local = require('./local');
 const downloadLocal = require('./download-local');
 const groq = require('./groq');
 const fullscreen = require('./fullscreen');
+const overlay = require('./overlay-window');
+const { debugLog } = require('./log');
 
-let overlayWin = null;
+// Windows tells Chromium a window is covered while the screen is locked or
+// asleep, and Chromium may then never resume drawing the pill afterwards.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+
 let settingsWin = null;
 let tray = null;
 let recording = false;
-
-const OVERLAY_W = 340;
-const OVERLAY_H = 132;
 
 // same physical chord everywhere — the label just speaks each platform's language
 // (the hook watches Ctrl+Meta; Meta is Win on Windows, Cmd on Mac, Super on Linux)
@@ -59,78 +62,6 @@ if (selftestIdx === -1) {
     app.on('second-instance', () => openSettings());
   }
 }
-
-function createOverlay() {
-  overlayWin = new BrowserWindow({
-    width: OVERLAY_W,
-    height: OVERLAY_H,
-    frame: false,
-    transparent: true,
-    resizable: false,
-    movable: false,
-    focusable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    show: false,
-    hasShadow: false,
-    webPreferences: {
-      preload: path.join(__dirname, '..', 'overlay', 'preload.js'),
-      backgroundThrottling: false
-    }
-  });
-  overlayWin.setAlwaysOnTop(true, 'screen-saver');
-  overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  // click-through by default; the renderer un-ignores while the cursor is over the pill
-  overlayWin.setIgnoreMouseEvents(true, { forward: true });
-  positionOverlay();
-  overlayWin.loadFile(path.join(__dirname, '..', 'overlay', 'overlay.html'));
-  overlayWin.webContents.once('did-finish-load', () => {
-    overlayWin.showInactive();
-    // sync fullscreen state in case the app launched while a video was already fullscreen
-    overlayWin.webContents.send('kf', { state: 'fullscreen', active: fullscreen.isFullscreen() });
-  });
-  // Reposition on ANY display change (laptop<->monitor switches fire added/removed,
-  // not just metrics-changed), and re-assert after Windows finishes its own async
-  // window shuffling during the transition — otherwise the pill drifts upward
-  // until the next dictation.
-  const onDisplayChange = () => {
-    positionOverlay();
-    setTimeout(positionOverlay, 1000);
-    setTimeout(positionOverlay, 2500);
-  };
-  screen.on('display-metrics-changed', onDisplayChange);
-  screen.on('display-added', onDisplayChange);
-  screen.on('display-removed', onDisplayChange);
-}
-
-function expectedOverlayBounds() {
-  // full screen bounds, not workArea: the pill sits over the taskbar near the
-  // true bottom edge of the display, like Wispr Flow's pill
-  const { bounds } = screen.getPrimaryDisplay();
-  return {
-    x: Math.round(bounds.x + (bounds.width - OVERLAY_W) / 2),
-    y: Math.round(bounds.y + bounds.height - OVERLAY_H),
-    width: OVERLAY_W,
-    height: OVERLAY_H
-  };
-}
-
-function positionOverlay() {
-  if (!overlayWin) return;
-  overlayWin.setBounds(expectedOverlayBounds());
-}
-
-// Position guard: if anything ever moves the pill (display switch edge cases,
-// sleep/resume, driver events), restore it within seconds. A pure comparison
-// when nothing moved — does no work in the normal case.
-setInterval(() => {
-  if (!overlayWin || overlayWin.isDestroyed()) return;
-  const want = expectedOverlayBounds();
-  const have = overlayWin.getBounds();
-  if (have.x !== want.x || have.y !== want.y || have.width !== want.width || have.height !== want.height) {
-    overlayWin.setBounds(want);
-  }
-}, 5000);
 
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) {
@@ -189,37 +120,96 @@ function applyLoginItem() {
   app.setLoginItemSettings({ openAtLogin: wanted });
 }
 
+// ---- dictation state ----
+// Longest single dictation. A safety net so the microphone can never stay on
+// indefinitely; whatever was said up to then is still transcribed.
+const MAX_RECORDING_MS = 5 * 60 * 1000;
+
 let recordingWatchdog = null;
+let pending = 0;                 // dictations being transcribed or pasted
+let queue = Promise.resolve();   // results are pasted in the order they were spoken
+
+const isBusy = () => recording || pending > 0;
 
 function startRecording() {
-  if (recording || !overlayWin) return;
+  if (recording) return;
+  if (!overlay.isReady()) {
+    debugLog('record requested while the pill was not ready');
+    overlay.refresh('needed for a dictation');
+    return;
+  }
   recording = true;
   // dummy keypress while Ctrl+Win are held stops Windows from opening the
   // Start menu when the Win key is released after dictating
   paste.sendDummyKey();
-  positionOverlay();
   // during fullscreen video the pill is hidden — an explicit Ctrl+Win brings it
   // back as an overlay for this dictation only (it re-hides once idle again)
-  overlayWin.showInactive();
-  overlayWin.webContents.send('kf', { state: 'record-start' });
-  // watchdog: if a key-release event is ever missed by the global hook, stop
-  // after 2 minutes so the microphone can never stay on indefinitely
+  overlay.assertVisible();
+  overlay.send({ state: 'record-start' });
   clearTimeout(recordingWatchdog);
-  recordingWatchdog = setTimeout(() => {
-    if (recording) stopRecording();
-  }, 120000);
+  recordingWatchdog = setTimeout(stopRecording, MAX_RECORDING_MS);
 }
 
 function stopRecording() {
-  if (!recording || !overlayWin) return;
+  if (!recording) return;
   recording = false;
   clearTimeout(recordingWatchdog);
-  overlayWin.webContents.send('kf', { state: 'record-stop' });
+  overlay.send({ state: 'record-stop' });
 }
 
 function notifyOverlay(msg) {
-  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('kf', msg);
+  overlay.send(msg);
   if (msg.action === 'open-settings') openSettings();
+}
+
+// Pasting while Ctrl+Win are held for the next dictation would send
+// Ctrl+Win+V instead of Ctrl+V, so wait for the keys to come up.
+async function keysReleased() {
+  const deadline = Date.now() + MAX_RECORDING_MS;
+  while (hotkey.isHeld() && Date.now() < deadline) await new Promise(r => setTimeout(r, 50));
+}
+
+function handleAudio(wav) {
+  pending++;
+  queue = queue.then(async () => {
+    try {
+      await pipeline.run(wav, notifyOverlay, { beforePaste: keysReleased });
+    } catch (err) {
+      console.error('[thumbflow] pipeline error:', err);
+      debugLog('pipeline error:', err.message);
+      notifyOverlay({ state: 'error', message: 'Something went wrong, please try again' });
+    } finally {
+      pending--;
+    }
+  });
+}
+
+// ---- sleep, lock and display recovery ----
+function goingAway(reason) {
+  debugLog('system:', reason);
+  hotkey.reset();   // key-ups are invisible to us from here on
+  stopRecording();  // covers a dictation started by clicking the pill
+}
+
+let recoverTimer = null;
+function comeBack(reason) {
+  debugLog('system:', reason);
+  // resume and unlock usually arrive together: recover once, after the desktop settles
+  clearTimeout(recoverTimer);
+  recoverTimer = setTimeout(() => {
+    if (!recording) hotkey.restart(reason);
+    fullscreen.restart();
+    // sockets that slept are dead but look open; the next upload would hang on them
+    if (!isBusy()) session.defaultSession.closeAllConnections().catch(() => {});
+    overlay.refresh(reason);
+  }, 1500);
+}
+
+function watchPower() {
+  powerMonitor.on('suspend', () => goingAway('suspend'));
+  powerMonitor.on('lock-screen', () => { overlay.setLocked(true); goingAway('lock'); });
+  powerMonitor.on('resume', () => comeBack('resume'));
+  powerMonitor.on('unlock-screen', () => { overlay.setLocked(false); comeBack('unlock'); });
 }
 
 app.whenReady().then(async () => {
@@ -242,19 +232,28 @@ app.whenReady().then(async () => {
     cb(permission === 'media');
   });
 
-  createOverlay();
+  overlay.start({
+    isBusy,
+    isFullscreen: fullscreen.isFullscreen,
+    // the window holding the microphone is gone, and the recording with it
+    onLost: () => { recording = false; clearTimeout(recordingWatchdog); }
+  });
   createTray();
   applyLoginItem();
+  paste.warmUp();
   hotkey.start({ onPress: startRecording, onRelease: stopRecording });
+  watchPower();
 
   // While a fullscreen app runs (video, stream, game, presentation) the pill
   // fades itself out via CSS in the renderer — the WINDOW never hides, so when
   // fullscreen ends the pill is already in place and just fades back in.
   // No compositor-level show/hide = no flash.
-  fullscreen.start((isFs) => {
-    if (overlayWin && !overlayWin.isDestroyed()) {
-      overlayWin.webContents.send('kf', { state: 'fullscreen', active: isFs });
-    }
+  fullscreen.start({
+    onFullscreen: (active) => {
+      overlay.send({ state: 'fullscreen', active });
+      if (!active) overlay.assertVisible();
+    },
+    onKeys: hotkey.syncPhysical
   });
 
   // BYOK: no key yet -> open the dashboard, which shows the setup banner
@@ -262,17 +261,15 @@ app.whenReady().then(async () => {
 });
 
 // ---- IPC ----
-ipcMain.on('audio-captured', async (_e, wavArrayBuffer) => {
-  try {
-    await pipeline.run(Buffer.from(wavArrayBuffer), notifyOverlay);
-  } catch (err) {
-    console.error('[thumbflow] pipeline error:', err);
-    notifyOverlay({ state: 'error', message: err.message });
-  }
-});
+ipcMain.on('audio-captured', (_e, wavArrayBuffer) => handleAudio(Buffer.from(wavArrayBuffer)));
 ipcMain.on('audio-error', (_e, message) => {
-  notifyOverlay({ state: 'error', message: message || 'Microphone error' });
+  // nothing is being recorded: without this the next click would "stop" a
+  // dictation that never started
+  recording = false;
+  clearTimeout(recordingWatchdog);
+  debugLog('microphone error:', String(message));
 });
+ipcMain.on('overlay-pong', (e) => overlay.pong(e.sender));
 ipcMain.on('toggle-record', () => {
   if (recording) stopRecording(); else startRecording();
 });
@@ -291,11 +288,7 @@ ipcMain.on('mic-added', (_e, labels) => {
   n.show();
 });
 
-ipcMain.on('set-mouse-ignore', (_e, ignore) => {
-  if (overlayWin && !overlayWin.isDestroyed()) {
-    overlayWin.setIgnoreMouseEvents(Boolean(ignore), { forward: true });
-  }
-});
+ipcMain.on('set-mouse-ignore', (e, ignore) => overlay.setMouseIgnore(e.sender, Boolean(ignore)));
 
 ipcMain.handle('get-settings', () => store.getSettings());
 ipcMain.handle('save-settings', (_e, patch) => {
@@ -323,8 +316,9 @@ ipcMain.handle('open-external', (_e, url) => {
   if (/^https:\/\//.test(url)) shell.openExternal(url);
 });
 
-app.on('window-all-closed', (e) => e.preventDefault()); // tray app: keep running
+app.on('window-all-closed', () => {}); // tray app: keep running (having a listener prevents the quit)
 app.on('before-quit', () => {
+  overlay.stop();
   hotkey.stop();
   paste.shutdown();
   fullscreen.stop();

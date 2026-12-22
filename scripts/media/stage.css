@@ -1,0 +1,24 @@
+html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background: #141218; }
+::-webkit-scrollbar { display: none; }
+#stage { position: relative; overflow: hidden; background: #141218; transform-origin: 0 0;
+  color: #F7F5F0; font-family: Poppins, sans-serif; -webkit-font-smoothing: antialiased; }
+#stage * { box-sizing: border-box; }
+.abs { position: absolute; white-space: nowrap; }
+.mono { font-family: Plex, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.frame { position: absolute; inset: 14px; border: 1px solid #2c2838; border-radius: 18px; }
+
+/* keycaps */
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; height: 62px; padding: 0 20px;
+  border-radius: 14px; border: 2px solid #4a4460; background: #211d2b; color: #E6E0FB;
+  font: 500 24px Plex, monospace; box-shadow: 0 7px 0 #07060a; }
+.key.down { background: #6D5EF2; border-color: #A79DFB; color: #fff; box-shadow: 0 1px 0 #07060a; transform: translateY(6px); }
+
+/* the pill, same geometry and colours as src/overlay/overlay.html */
+.pill { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden;
+  background: rgba(10,10,14,.92); border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.55); transform: translate(-50%,-50%); }
+.pill .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.pill .bars { display: flex; align-items: center; gap: 3px; height: 28px; }
+.pill .bars span { width: 3.5px; border-radius: 2px; background: #fff; }
+.pill .bars span:nth-child(4n) { background: rgba(255,255,255,.35); }
+.pill .lab { color: #e5e7eb; font: 12.5px "Segoe UI", sans-serif; white-space: nowrap; }

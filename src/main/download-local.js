@@ -2,7 +2,8 @@
 // so installed users can set it up with one click in Settings — no npm needed.
 // Downloads into %APPDATA%/Thumb Flow/local.
 const { app, net } = require('electron');
-const { execFileSync } = require('child_process');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const fs = require('fs');
 const path = require('path');
 
@@ -23,7 +24,10 @@ async function download(url, dest, label, progress) {
     got += value.length;
     if (total) progress(`Downloading ${label}… ${Math.round(got / total * 100)}% of ${(total / 1048576).toFixed(0)} MB`);
   }
-  fs.writeFileSync(dest, Buffer.concat(chunks));
+  // a dropped connection must not leave a truncated model that looks installed
+  if (total && got < total) throw new Error(`${label}: download was interrupted, please try again`);
+  fs.writeFileSync(dest + '.part', Buffer.concat(chunks));
+  fs.renameSync(dest + '.part', dest);
 }
 
 async function latestBinAsset() {
@@ -53,8 +57,10 @@ async function install(progress, modelSize = 'small') {
     const zipPath = path.join(localDir, asset.name);
     await download(asset.browser_download_url, zipPath, 'speech engine', progress);
     progress('Extracting speech engine…');
-    execFileSync('powershell.exe', ['-NoProfile', '-Command',
-      `Expand-Archive -LiteralPath "${zipPath}" -DestinationPath "${localDir}" -Force`]);
+    // never block the main process: it owns the low-level mouse hook behind the
+    // pill's hover, so blocking it freezes the pointer for the whole system
+    await promisify(execFile)('powershell.exe', ['-NoProfile', '-Command',
+      `Expand-Archive -LiteralPath "${zipPath}" -DestinationPath "${localDir}" -Force`], { windowsHide: true });
     fs.rmSync(zipPath, { force: true });
 
     const modelFile = `ggml-${modelSize}.bin`;

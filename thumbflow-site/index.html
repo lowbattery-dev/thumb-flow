@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumb Flow: stop typing, start talking</title>
+<meta name="description" content="Hold a key, speak, and clean text lands in any app. Free voice dictation for Windows, on your own Groq key.">
+<link rel="canonical" href="https://thumb-flow.vercel.app/">
+<link rel="icon" type="image/png" href="media/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thumb-flow.vercel.app/">
+<meta property="og:title" content="Thumb Flow: stop typing, start talking">
+<meta property="og:description" content="Hold a key, speak, and clean text lands in any app. Free voice dictation for Windows, on your own Groq key.">
+<meta property="og:image" content="https://thumb-flow.vercel.app/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/colors.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/typography.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/radius.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/tokens/elevation.css">
+<link rel="stylesheet" href="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<script src="_ds/notion-design-system-92c28f09-3b18-415f-b589-eb89f9ec5353/_ds_bundle.js"></script>
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+  body { margin: 0; background: #F7F5F0; color: #17151F; font-family: Poppins, NotionInter, Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  a { color: #6D5EF2; text-decoration: none; }
+  a:hover { color: #5849E0; }
+  @keyframes tfWave { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(1); } }
+  @keyframes tfDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+  @keyframes tfMarquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
+  @keyframes tfFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes tfGlow { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+  @keyframes tfKey { 0%, 62%, 100% { transform: translateY(0); box-shadow: 0 3px 0 rgba(23,21,31,0.18); } 72%, 92% { transform: translateY(3px); box-shadow: 0 0 0 rgba(23,21,31,0.18); } }
+  @keyframes tfCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes tfLine { 0%, 3% { opacity: 0; transform: translateY(6px); } 9%, 26% { opacity: 1; transform: translateY(0); } 32%, 100% { opacity: 0; transform: translateY(-6px); } }
+  @keyframes tfDrift { from { background-position: 0 0; } to { background-position: 260px 260px; } }
+  @keyframes tfDriftB { from { background-position: 0 0; } to { background-position: -200px 200px; } }
+  @keyframes tfBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes tfSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<div style="position: relative; background: #F7F5F0; color: #17151F; font-family: Poppins, NotionInter, Inter, system-ui, sans-serif; overflow-x: clip;">
+
+  <div aria-hidden="true" style="position: fixed; inset: 0; z-index: 0; pointer-events: none; max-width: 1280px; margin: 0 auto; border-left: 1px solid rgba(23,21,31,0.06); border-right: 1px solid rgba(23,21,31,0.06); background-image: linear-gradient(90deg, rgba(23,21,31,0.06) 1px, transparent 1px); background-size: 25% 100%;"></div>
+  
+
+  <header style="position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(20,18,24,0.86); border-bottom: 1px solid rgba(255,255,255,0.08);">
+    <nav style="max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+      <a href="#top" style="display: flex; align-items: center; gap: 10px; color: #fff;">
+        <span data-accent-bg="1" data-pill="1" style="display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; border-radius: 999px; background: #6D5EF2; transition: transform 400ms cubic-bezier(0.34,1.5,0.64,1);">
+          <i style="display: block; width: 2px; height: 8px; border-radius: 2px; background: #fff; animation: tfWave 1.1s ease-in-out infinite;"></i>
+          <i style="display: block; width: 2px; height: 13px; border-radius: 2px; background: #fff; animation: tfWave 1.1s ease-in-out 0.15s infinite;"></i>
+          <i style="display: block; width: 2px; height: 9px; border-radius: 2px; background: #fff; animation: tfWave 1.1s ease-in-out 0.3s infinite;"></i>
+        </span>
+        <span style="font-size: 17px; font-weight: 600; letter-spacing: -0.5px;">Thumb Flow</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 28px;">
+        <a href="#features" style="font-size: 14px; color: rgba(255,255,255,0.6);">Features</a>
+        <a href="#how" style="font-size: 14px; color: rgba(255,255,255,0.6);">How it works</a>
+        <a href="#faq" style="font-size: 14px; color: rgba(255,255,255,0.6);">FAQ</a>
+        <a href="#download" data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: #6D5EF2; color: #fff; font-size: 14px; font-weight: 500; transition: transform 120ms ease, background 120ms ease;" style-active="transform: scale(0.96); background: #5849E0;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg>
+          Download
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <section id="top" style="position: relative; z-index: 1; overflow: hidden; background: #141218;">
+    <div data-anim="drift" data-grain-layer="1" aria-hidden="true" style="position: absolute; inset: -12%; z-index: 0; pointer-events: none; opacity: 0.6; background-repeat: repeat; background-size: 260px 260px; -webkit-mask-image: radial-gradient(74% 58% at 50% 44%, transparent 0%, transparent 32%, rgba(0,0,0,0.55) 62%, #000 100%); mask-image: radial-gradient(74% 58% at 50% 44%, transparent 0%, transparent 32%, rgba(0,0,0,0.55) 62%, #000 100%); animation: tfDrift 30s linear infinite;"></div>
+    <div data-anim="drift" data-grain-layer="2" aria-hidden="true" style="position: absolute; inset: -12%; z-index: 0; pointer-events: none; opacity: 0.5; background-repeat: repeat; background-size: 200px 200px; -webkit-mask-image: radial-gradient(74% 58% at 50% 44%, transparent 0%, transparent 32%, rgba(0,0,0,0.55) 62%, #000 100%); mask-image: radial-gradient(74% 58% at 50% 44%, transparent 0%, transparent 32%, rgba(0,0,0,0.55) 62%, #000 100%); animation: tfDriftB 44s linear infinite;"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(44% 54% at 4% 8%, rgba(109,94,242,0.22), rgba(20,18,24,0) 70%), radial-gradient(48% 48% at 97% 92%, rgba(109,94,242,0.18), rgba(20,18,24,0) 72%), radial-gradient(50% 42% at 50% 46%, #141218 0%, rgba(20,18,24,0.94) 44%, rgba(20,18,24,0) 80%);"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none; max-width: 1280px; margin: 0 auto; border-left: 1px solid rgba(255,255,255,0.07); border-right: 1px solid rgba(255,255,255,0.07);"></div>
+
+    <div style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 118px 32px 124px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;">
+      <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.48);">Push-to-talk voice dictation</span>
+      <h1 style="margin: 0; min-height: 2.1em; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(54px, 7.4vw, 104px); line-height: 1.04; letter-spacing: -0.045em; color: #fff;">
+        <span data-typed-wrap="1" style="display: flex; align-items: center; justify-content: center; transition: opacity 260ms ease;">
+          <span data-typed="1" style="color: rgba(255,255,255,0.48);"><span data-typo="1" style="color: #EF4444;"></span></span>
+          <span data-caret="1" style="display: inline-block; width: 4px; height: 0.76em; margin-left: 8px; border-radius: 3px; background: #A79DFB; animation: tfBlink 530ms step-end infinite;"></span>
+        </span>
+        <span data-final="1" style="display: none; opacity: 0; transition: opacity 250ms ease;">
+          Stop typing.
+          <br>
+          <span style="position: relative; display: inline-block; color: #A79DFB;">Start talking.
+            <svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: -1%; bottom: -0.2em; width: 102%; height: 0.14em; overflow: visible;"><path data-underline="1" d="M4 10 C 62 3, 112 14, 162 7 S 250 3, 296 9" fill="none" stroke="#E6E0FB" stroke-width="9" stroke-linecap="round"></path></svg>
+          </span>
+        </span>
+      </h1>
+      <span data-hero-caption="1" style="opacity: 0; transform: translateY(6px); transition: opacity 300ms ease, transform 300ms ease; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.58);">Typing is hard. You've been doing it the hard way.</span>
+      <p style="margin: 0; max-width: 600px; font-size: 17.5px; line-height: 1.6; color: rgba(255,255,255,0.62); text-wrap: pretty;">Hold the hotkey, speak naturally — mistakes, umms and all — release, and clean, ready-to-send text is typed right where your cursor is.</p>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6px;">
+        <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 999px; background: #6D5EF2; color: #fff; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease;" style-active="transform: scale(0.96); background: #5849E0;">
+          <span style="display: inline-flex; align-items: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg></span>
+          <span>Download for Windows</span>
+        </a>
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.5);">Free and open source. <a href="https://github.com/sayeemkabir/thumb-flow" style="color: rgba(255,255,255,0.72); text-decoration: underline; text-underline-offset: 3px;">Source on GitHub</a></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.5);">
+        <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">Free — bring your own key</span>
+        <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">No account</span>
+        <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">Works in every app</span>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal="1" style="position: relative; z-index: 1; padding: 96px 20px 0;">
+    <div style="max-width: 1400px; margin: 0 auto; background: #141218; border-radius: 30px; padding: 68px 0 60px; overflow: hidden; position: relative;">
+      <div aria-hidden="true" style="position: absolute; inset: 0; opacity: 0.5; background: radial-gradient(60% 45% at 50% 0%, rgba(109,94,242,0.28) 0%, rgba(20,18,24,0) 70%);"></div>
+      <div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 0 40px; text-align: center;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.42);">Every app</span>
+        <h2 style="margin: 14px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 62px); line-height: 1.02; letter-spacing: -0.02em; color: #fff;">Works in every app you already use</h2>
+        <p style="margin: 16px auto 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.6);">No integrations, no plugins, no per-app setup. If the cursor blinks there, Thumb Flow types there.</p>
+      </div>
+
+      <div style="position: relative; margin-top: 54px; height: 132px; overflow: hidden;">
+        <div data-anim="marquee" style="display: flex; width: max-content; gap: 26px; padding: 30px 13px; animation: tfMarquee 52s linear infinite;">
+          <div style="display: flex; gap: 26px;">
+            <sc-for list="{{ apps }}" as="app" hint-placeholder-count="12">
+              <div data-tile="1" title="{{ app.n }}" style="width: 62px; height: 62px; border-radius: 16px; background: #FBFAF7; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(0,0,0,0.28);">
+                <img data-app-src="{{ app.icon }}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="{{ app.n }}" width="30" height="30" style="display: block; width: 30px; height: 30px; object-fit: contain;">
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 26px;" aria-hidden="true">
+            <sc-for list="{{ apps }}" as="app" hint-placeholder-count="12">
+              <div data-tile="1" title="{{ app.n }}" style="width: 62px; height: 62px; border-radius: 16px; background: #FBFAF7; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(0,0,0,0.28);">
+                <img data-app-src="{{ app.icon }}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="30" height="30" style="display: block; width: 30px; height: 30px; object-fit: contain;">
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; inset: 0 auto 0 0; width: 140px; background: linear-gradient(90deg, #141218 20%, rgba(20,18,24,0));"></div>
+        <div aria-hidden="true" style="position: absolute; inset: 0 0 0 auto; width: 140px; background: linear-gradient(270deg, #141218 20%, rgba(20,18,24,0));"></div>
+      </div>
+
+      <div style="position: relative; max-width: 1080px; margin: 46px auto 0; padding: 0 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;">
+        <div style="border: 1px solid rgba(255,255,255,0.10); border-radius: 18px; background: rgba(255,255,255,0.03); overflow: hidden;">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span style="width: 9px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.16);"></span>
+            <span style="width: 9px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.16);"></span>
+            <span style="margin-left: 8px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.4);">Slack — #design-standup</span>
+          </div>
+          <div style="padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; gap: 10px;">
+              <span style="width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.12); flex: none;"></span>
+              <span style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.5);">Can you post your standup before the sync?</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <span data-accent-bg="1" style="width: 26px; height: 26px; border-radius: 8px; background: #6D5EF2; flex: none;"></span>
+              <span style="font-size: 14px; line-height: 1.5; color: #fff;"><span data-type="chat">Shipping the pill redesign today, reviewing the transcript guardrail after lunch, then I</span><span style="display: inline-block; width: 1.5px; height: 15px; margin-left: 2px; vertical-align: -2px; background: #fff; animation: tfCaret 1s step-end infinite;"></span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding-top: 4px;">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.07); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.62);">
+                <span style="width: 6px; height: 6px; border-radius: 999px; background: #EF4444; animation: tfDot 1.4s ease-in-out infinite;"></span>
+                DICTATING
+              </span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: rgba(255,255,255,0.34);">typed at your cursor</span>
+            </div>
+          </div>
+        </div>
+        <div style="display: grid; gap: 14px;">
+          <div style="display: flex; gap: 12px; align-items: baseline;">
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">01</span>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Slack, Teams, Discord — dictate standups and long threads without keyboard fatigue.</p>
+          </div>
+          <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
+          <div style="display: flex; gap: 12px; align-items: baseline;">
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">02</span>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Terminal, CMD, SSH — describe commands to an AI CLI or dictate commit messages at the prompt.</p>
+          </div>
+          <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
+          <div style="display: flex; gap: 12px; align-items: baseline;">
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">03</span>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">ChatGPT, Claude — prompts are faster spoken than typed. Brain-dump long context effortlessly.</p>
+          </div>
+          <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
+          <div style="display: flex; gap: 12px; align-items: baseline;">
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">04</span>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Notepad, or anywhere — every text field on your machine, including Docs, Word and Notion.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 108px 32px 0;">
+    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;">
+      <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">How it works</span>
+      <h2 style="margin: 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 64px); line-height: 1.0; letter-spacing: -0.02em;">Hold. Speak. Release.</h2>
+      <p style="margin: 0; max-width: 540px; font-size: 17px; line-height: 1.55; color: rgba(23,21,31,0.6);">Three seconds of muscle memory replaces every paragraph you would have typed.</p>
+    </div>
+    <div style="margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(23,21,31,0.10);">
+      <div style="padding: 30px 30px 34px; border-right: 1px solid rgba(23,21,31,0.10);">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(23,21,31,0.42);">01</span>
+        <h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em;">Hold the hotkey</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(23,21,31,0.6);">Ctrl + Win anywhere on your machine, or click the pill at the bottom of your screen. A dark pill with a red dot and a live waveform appears.</p>
+        <div style="margin-top: 24px; height: 128px; border-radius: 14px; background: #fff; border: 1px solid rgba(23,21,31,0.08); display: flex; align-items: center; justify-content: center; gap: 10px;">
+          <span style="padding: 12px 16px; border-radius: 9px; background: #F7F5F0; border: 1px solid rgba(23,21,31,0.10); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; animation: tfKey 2.6s ease-in-out infinite;">Ctrl</span>
+          <span style="color: rgba(23,21,31,0.34); font-size: 13px;">+</span>
+          <span style="padding: 12px 16px; border-radius: 9px; background: #F7F5F0; border: 1px solid rgba(23,21,31,0.10); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; animation: tfKey 2.6s ease-in-out 0.08s infinite;">Win</span>
+        </div>
+      </div>
+      <div style="padding: 30px 30px 34px; border-right: 1px solid rgba(23,21,31,0.10);">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(23,21,31,0.42);">02</span>
+        <h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em;">Speak naturally</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(23,21,31,0.6);">Change your mind mid-sentence, stumble, self-correct. Just talk. Whisper large-v3 hears all of it.</p>
+        <div style="margin-top: 24px; height: 128px; border-radius: 14px; background: #fff; border: 1px solid rgba(23,21,31,0.08); overflow: hidden; position: relative; display: flex; align-items: center; padding: 0 18px;">
+          <div style="position: relative; width: 100%; height: 22px;">
+            <span style="position: absolute; inset: 0; font-size: 13.5px; color: rgba(23,21,31,0.5); animation: tfLine 9s ease-in-out 0s infinite;">so um I think we should uh…</span>
+            <span style="position: absolute; inset: 0; font-size: 13.5px; color: rgba(23,21,31,0.5); animation: tfLine 9s ease-in-out 3s infinite;">actually scratch that, 4pm</span>
+            <span style="position: absolute; inset: 0; font-size: 13.5px; color: rgba(23,21,31,0.5); animation: tfLine 9s ease-in-out 6s infinite;">and uh tell the team, yeah</span>
+          </div>
+          <span style="display: flex; align-items: center; gap: 2.5px; height: 30px; flex: none;">
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0s infinite;"></i>
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0.12s infinite;"></i>
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0.24s infinite;"></i>
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0.36s infinite;"></i>
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0.48s infinite;"></i>
+            <i data-accent-bg="1" style="width: 2.5px; height: 30px; border-radius: 2px; background: #6D5EF2; animation: tfWave 0.9s ease-in-out 0.6s infinite;"></i>
+          </span>
+        </div>
+      </div>
+      <div style="padding: 30px 30px 34px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(23,21,31,0.42);">03</span>
+        <h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em;">Release</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(23,21,31,0.6);">Within moments, clean text is typed into the focused app — and your clipboard is restored afterwards.</p>
+        <div style="margin-top: 24px; height: 128px; border-radius: 14px; background: #fff; border: 1px solid rgba(23,21,31,0.08); padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;">
+          <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #17151F; min-height: 42px;"><span data-type="release">Let's meet at 4pm. I'll tell the team.</span><span style="display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; vertical-align: -2px; background: #17151F; animation: tfCaret 1s step-end infinite;"></span></p>
+          <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: #E6E0FB; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.05em; color: #17151F;">CLIPBOARD RESTORED</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 108px 32px 0;">
+    <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center;">
+      <div>
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">Speed</span>
+        <h2 style="margin: 16px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(40px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -0.02em;">
+          <span style="position: relative; display: inline-block;">3–4× faster
+            <svg viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: -2%; bottom: -6px; width: 104%; height: 12px;"><path d="M2 9 C 40 3, 78 12, 116 6 S 186 2, 218 8" fill="none" stroke="#E6E0FB" stroke-width="7" stroke-linecap="round"></path></svg>
+          </span><br>than typing
+        </h2>
+        <p style="margin: 22px 0 0; max-width: 420px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Most people type around 45 words a minute and speak around 150. Anything you would normally type, you can now say — and it lands cleaner than your first draft.</p>
+        <div style="margin-top: 26px; display: flex; gap: 22px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(23,21,31,0.5);">
+          <span>NO KEYBOARD FATIGUE</span>
+          <span>NO WRIST STRAIN</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; overflow: hidden; background: #fff;">
+        <div style="padding: 24px; border-right: 1px solid rgba(23,21,31,0.10);">
+          <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: 46px; line-height: 1; letter-spacing: -0.03em; color: rgba(23,21,31,0.42);">45</span>
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(23,21,31,0.42);">WPM TYPING</span>
+          </div>
+          <p style="margin: 18px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(23,21,31,0.55); min-height: 132px;"><span data-type="slow">Can you review the updated pricing section and</span><span style="display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; vertical-align: -2px; background: rgba(23,21,31,0.45); animation: tfCaret 1s step-end infinite;"></span></p>
+          <div style="margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(23,21,31,0.08); overflow: hidden;"><div data-bar="slow" style="width: 12%; height: 100%; background: rgba(23,21,31,0.28);"></div></div>
+        </div>
+        <div style="padding: 24px; background: #141218; position: relative; overflow: hidden;">
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(70% 50% at 100% 0%, rgba(109,94,242,0.30), rgba(20,18,24,0) 70%);"></div>
+          <div style="position: relative; display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: 46px; line-height: 1; letter-spacing: -0.03em; color: #fff;">150</span>
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5);">WPM SPEAKING</span>
+          </div>
+          <p style="position: relative; margin: 18px 0 0; font-size: 13.5px; line-height: 1.55; color: #fff; min-height: 132px;"><span data-type="fast">Can you review the updated pricing section and send it back before the sync? I added the</span><span style="display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; vertical-align: -2px; background: #fff; animation: tfCaret 1s step-end infinite;"></span></p>
+          <div style="position: relative; margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden;"><div data-bar="fast" data-accent-bg="1" style="width: 60%; height: 100%; background: #6D5EF2;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 112px 32px 0;">
+    <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+      <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">Verbatim</span>
+      <h2 style="margin: 0; max-width: 900px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(40px, 5.6vw, 76px); line-height: 1.0; letter-spacing: -0.025em; text-wrap: balance;">Your words. <span style="color: #EF4444;">Verbatim.</span></h2>
+      <p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Thumb Flow never summarizes, rephrases or reorders. Repeated sentences stay repeated. Your word order is your word order. Dictate "evaluate this post" and it types "evaluate this post" — it never answers you like a chatbot.</p>
+    </div>
+
+    <div style="margin-top: 46px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: stretch;">
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 26px 28px 30px; position: relative; overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+          <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Raw transcript</span>
+          <span style="display: inline-flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.06em; color: rgba(23,21,31,0.42);">
+            <span style="width: 6px; height: 6px; border-radius: 999px; background: #EF4444; animation: tfDot 1.4s ease-in-out infinite;"></span>
+            WHISPER LARGE-V3
+          </span>
+        </div>
+        <p style="margin: 22px 0 0; font-size: clamp(19px, 2vw, 25px); line-height: 1.6; letter-spacing: -0.01em; color: #17151F;">
+          <span>Hey, </span><span data-anno="filler" style="display: inline-block; transition: opacity 400ms ease, max-width 600ms ease; max-width: 400px; overflow: hidden; white-space: nowrap; vertical-align: bottom;">uh yeah </span><span>let's ship the pill on </span><span data-anno="wrong" style="display: inline-block; transition: opacity 400ms ease, max-width 600ms ease; max-width: 620px; overflow: hidden; white-space: nowrap; vertical-align: bottom;">3:30pm, actually no, scratch that, </span><span data-anno="right" style="transition: opacity 400ms ease, background 400ms ease; border-radius: 5px; padding: 0 3px;">4pm</span><span> and tell the team.</span>
+        </p>
+        <div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; min-height: 34px;">
+          <span data-anno="tag-filler" style="opacity: 0; transition: opacity 350ms ease, transform 350ms ease; transform: translateY(6px); display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: rgba(239,68,68,0.10); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.06em; color: #C23434;">REMOVED FILLER</span>
+          <span data-anno="tag-fix" data-accent-soft="1" style="opacity: 0; transition: opacity 350ms ease, transform 350ms ease; transform: translateY(6px); display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: rgba(109,94,242,0.12); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.06em; color: #4B3FBE;">APPLIED YOUR CORRECTION</span>
+          <span data-anno="tag-stamp" style="opacity: 0; transition: opacity 350ms ease, transform 350ms ease; transform: translateY(6px); display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(23,21,31,0.14); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.06em; color: #17151F;">EVERYTHING ELSE: UNTOUCHED</span>
+        </div>
+      </div>
+      <div style="border-radius: 18px; background: #141218; padding: 26px 26px 28px; display: flex; flex-direction: column; gap: 18px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42);">The guardrail</span>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.74);">The cleanup pass may only remove fillers, apply corrections you spoke yourself, and fix punctuation. If its output drifts from what you actually said, it is discarded and your raw words are pasted instead.</p>
+        <div style="margin-top: auto; display: grid; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.62);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+            No summarizing, no rephrasing
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.62);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+            No reordering, no answering back
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.62);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+            You dictate; it types. Nothing else.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 112px 32px 0;">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;">
+      <div>
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">Features</span>
+        <h2 style="margin: 14px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(38px, 4.6vw, 60px); line-height: 1.02; letter-spacing: -0.02em;">Everything the pill can do</h2>
+      </div>
+      <p style="margin: 0; max-width: 380px; font-size: 16px; line-height: 1.6; color: rgba(23,21,31,0.6);">Built for people who talk all day and type for a living: developers, writers, founders, support and sales.</p>
+    </div>
+
+    <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+      <div style="grid-column: span 1; border-radius: 18px; background: #141218; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-height: 260px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42);">Snippets</span>
+        <div data-stack="snip" style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="align-self: flex-start; padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">intro myself</span>
+          <span style="align-self: flex-start; padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">my calendar link</span>
+          <span style="align-self: flex-start; padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">standup template</span>
+          <span style="align-self: flex-start; padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">send invoice</span>
+        </div>
+        <p style="margin: auto 0 0; font-size: 14.5px; line-height: 1.55; color: rgba(255,255,255,0.62);">Say a trigger phrase and it expands to saved text, links included.</p>
+      </div>
+
+      <div style="border-radius: 18px; background: #141218; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-height: 260px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42);">18+ languages</span>
+        <div data-stack="lang" style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">English</span>
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">فارسی</span>
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">Español</span>
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">العربية</span>
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">हिन्दी</span>
+          <span style="padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; transition: transform 520ms cubic-bezier(0.34,1.4,0.64,1), opacity 320ms ease;">Français</span>
+        </div>
+        <p style="margin: auto 0 0; font-size: 14.5px; line-height: 1.55; color: rgba(255,255,255,0.62);">Auto-detect picks the language as you speak it. No switching menus.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-height: 260px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Writing tones</span>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span data-accent-soft="1" style="display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 10px; background: #E6E0FB; font-size: 14.5px;">Formal<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(23,21,31,0.5);">ACTIVE</span></span>
+          <span style="padding: 11px 14px; border-radius: 10px; background: #F7F5F0; font-size: 14.5px; color: rgba(23,21,31,0.6);">Casual</span>
+          <span style="padding: 11px 14px; border-radius: 10px; background: #F7F5F0; font-size: 14.5px; color: rgba(23,21,31,0.6);">Very casual</span>
+        </div>
+        <p style="margin: auto 0 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Tone changes punctuation style only — never your words.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Offline fallback</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Dictation keeps working with no internet</h3>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Turn on the optional local model and the hotkey behaves on a plane or a bad hotel network, with basic cleanup only.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Microphone</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Picker with a live level test</h3>
+        <div style="display: flex; align-items: flex-end; gap: 3px; height: 34px;">
+          <i data-accent-bg="1" style="width: 4px; height: 34px; border-radius: 2px; background: #6D5EF2; animation: tfWave 1.1s ease-in-out 0s infinite;"></i>
+          <i data-accent-bg="1" style="width: 4px; height: 34px; border-radius: 2px; background: #6D5EF2; animation: tfWave 1.1s ease-in-out 0.1s infinite;"></i>
+          <i data-accent-bg="1" style="width: 4px; height: 34px; border-radius: 2px; background: #6D5EF2; animation: tfWave 1.1s ease-in-out 0.2s infinite;"></i>
+          <i data-accent-bg="1" style="width: 4px; height: 34px; border-radius: 2px; background: #6D5EF2; animation: tfWave 1.1s ease-in-out 0.3s infinite;"></i>
+          <i data-accent-bg="1" style="width: 4px; height: 34px; border-radius: 2px; background: #6D5EF2; animation: tfWave 1.1s ease-in-out 0.4s infinite;"></i>
+          <i style="width: 4px; height: 34px; border-radius: 2px; background: rgba(23,21,31,0.12); animation: tfWave 1.1s ease-in-out 0.5s infinite;"></i>
+          <i style="width: 4px; height: 34px; border-radius: 2px; background: rgba(23,21,31,0.12); animation: tfWave 1.1s ease-in-out 0.6s infinite;"></i>
+        </div>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Plug in a new mic and Thumb Flow notices, with a notification.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Fullscreen-aware</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">The pill gets out of the way</h3>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">It fades out during fullscreen video and games, then fades back in place. The hotkey still works meanwhile.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">History</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Every dictation, saved locally</h3>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Click any past transcription to copy it again. Stored on your PC, never in the cloud.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Self-corrections</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">"No wait — I meant"</h3>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Say it and the correction is applied. Fillers go, everything else stays 100% verbatim.</p>
+      </div>
+
+      <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Setup</span>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Installs like any normal app</h3>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Windows 10 and 11. Lives in the tray, appears in Start search, and launches at startup if you want it to.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal="1" style="position: relative; z-index: 1; padding: 112px 20px 0;">
+    <div style="max-width: 1400px; margin: 0 auto; background: #141218; border-radius: 30px; padding: 64px 0 62px; position: relative; overflow: hidden;">
+      <div aria-hidden="true" style="position: absolute; inset: 0; opacity: 0.55; background: radial-gradient(55% 40% at 78% 8%, rgba(109,94,242,0.30) 0%, rgba(20,18,24,0) 70%);"></div>
+      <div style="position: relative; max-width: 1180px; margin: 0 auto; padding: 0 44px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 52px; align-items: center;">
+        <div>
+          <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.42);">Dashboard</span>
+          <h2 style="margin: 16px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(36px, 4.2vw, 56px); line-height: 1.03; letter-spacing: -0.02em; color: #fff;">Free, on your own key</h2>
+          <p style="margin: 20px 0 0; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.68);">No subscription, no account, no payment. Connect your own free Groq API key — made at console.groq.com in under a minute, no credit card. Groq sets the free daily limits, and the dashboard shows how much you have left. Your key is stored on your PC and sent only to Groq.</p>
+          <div style="margin-top: 26px; display: grid; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: rgba(255,255,255,0.66);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+              Words today and all-time, plus estimated typing time saved
+            </div>
+            <div style="display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: rgba(255,255,255,0.66);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+              Daily usage meters against your key's free limits
+            </div>
+            <div style="display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: rgba(255,255,255,0.66);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+              A 7-day chart and every recent transcription, click to copy
+            </div>
+          </div>
+        </div>
+
+        <div style="border: 1px solid rgba(255,255,255,0.10); border-radius: 20px; background: rgba(255,255,255,0.04); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5);">THUMB FLOW — DASHBOARD</span>
+            <span style="display: inline-flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.4);">
+              <span data-accent-bg="1" style="width: 6px; height: 6px; border-radius: 999px; background: #6D5EF2; animation: tfDot 1.6s ease-in-out infinite;"></span>
+              LIVE
+            </span>
+          </div>
+          <div style="padding: 20px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.05);">
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.42);">WORDS TODAY</span>
+              <div data-live="words" style="margin-top: 8px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums;">1,428</div>
+            </div>
+            <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.05);">
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.42);">TYPING TIME SAVED</span>
+              <div data-live="saved" style="margin-top: 8px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums;">24m</div>
+            </div>
+            <div style="grid-column: span 2; padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.05);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.42);">DAILY FREE-TIER USAGE</span>
+                <span data-live="pct" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.62);">18%</span>
+              </div>
+              <div style="margin-top: 10px; height: 6px; border-radius: 6px; background: rgba(255,255,255,0.10); overflow: hidden;">
+                <div data-live="meter" data-accent-bg="1" style="width: 18%; height: 100%; border-radius: 6px; background: #6D5EF2; transition: width 900ms ease;"></div>
+              </div>
+              <div style="margin-top: 16px; display: flex; align-items: flex-end; gap: 7px; height: 46px;">
+                <div style="flex: 1; height: 40%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div style="flex: 1; height: 62%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div style="flex: 1; height: 30%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div style="flex: 1; height: 78%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div style="flex: 1; height: 54%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div style="flex: 1; height: 68%; border-radius: 4px; background: rgba(255,255,255,0.14);"></div>
+                <div data-live="today-bar" data-accent-bg="1" style="flex: 1; height: 34%; border-radius: 4px; background: #6D5EF2; transition: height 900ms ease;"></div>
+              </div>
+            </div>
+            <div style="grid-column: span 2; padding: 4px 2px 0;">
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.42);">RECENT TRANSCRIPTIONS</span>
+              <div data-live="rows" style="margin-top: 10px; display: flex; flex-direction: column;">
+                <div data-row="1" data-ts="4" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,0.07); transition: opacity 400ms ease, transform 400ms ease;">
+                  <span data-rowtext="1" style="font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Let's meet at 4pm and I'll bring the deck.</span>
+                  <span data-rowts="1" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.36); flex: none;">4s ago</span>
+                </div>
+                <div data-row="2" data-ts="38" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,0.07); transition: opacity 400ms ease, transform 400ms ease;">
+                  <span data-rowtext="2" style="font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pushed the fix, review notes are in the PR.</span>
+                  <span data-rowts="2" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.36); flex: none;">38s ago</span>
+                </div>
+                <div data-row="3" data-ts="126" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,0.07); transition: opacity 400ms ease, transform 400ms ease;">
+                  <span data-rowtext="3" style="font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Thanks for the quick turnaround on this one.</span>
+                  <span data-rowts="3" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.36); flex: none;">2m ago</span>
+                </div>
+                <div data-row="4" data-ts="311" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,0.07); transition: opacity 400ms ease, transform 400ms ease;">
+                  <span data-rowtext="4" style="font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Can you review the pricing section today?</span>
+                  <span data-rowts="4" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.36); flex: none;">5m ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 100px 32px 0;">
+    <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">Privacy</span>
+    <div style="margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(23,21,31,0.10); border-bottom: 1px solid rgba(23,21,31,0.10);">
+      <div style="padding: 26px 24px 28px; border-right: 1px solid rgba(23,21,31,0.10);">
+        <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">Mic only while you hold</h3>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: rgba(23,21,31,0.58);">Strictly on while dictating. Never listening in the background.</p>
+      </div>
+      <div style="padding: 26px 24px 28px; border-right: 1px solid rgba(23,21,31,0.10);">
+        <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">No accounts</h3>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: rgba(23,21,31,0.58);">Nothing to sign up for. Nothing to log into.</p>
+      </div>
+      <div style="padding: 26px 24px 28px; border-right: 1px solid rgba(23,21,31,0.10);">
+        <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">No telemetry</h3>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: rgba(23,21,31,0.58);">No analytics and no server of ours. Audio goes to Groq on your key, or nowhere in offline mode.</p>
+      </div>
+      <div style="padding: 26px 24px 28px;">
+        <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">Everything local</h3>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: rgba(23,21,31,0.58);">History, settings and your API key are stored on your PC.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" data-reveal="1" style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 100px 32px 0;">
+    <div style="display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px;">
+      <div>
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">FAQ</span>
+        <h2 style="margin: 14px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(34px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.02em;">Questions, answered</h2>
+      </div>
+      <div style="border-top: 1px solid rgba(23,21,31,0.10);">
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Is it really free?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">Yes. There is no subscription and no payment. Your own free Groq API key powers the transcription. Groq limits how much you can dictate for free each day, currently around 100 dictations per model.</p>
+          </div>
+        </div>
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Does it work offline?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">With the optional local model enabled, yes. Dictation keeps working with no internet connection.</p>
+          </div>
+        </div>
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Which platforms are supported?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">Windows 10 and Windows 11. It installs like any normal app and appears in Start search. macOS and Linux can be built from source, but are experimental and not yet tested on real machines.</p>
+          </div>
+        </div>
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Is my audio stored?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">Not by us: Thumb Flow has no server and no telemetry. Audio is sent to Groq with your own key to be transcribed, and Groq handles it under its own privacy policy. Your history and settings stay on your computer.</p>
+          </div>
+        </div>
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Does it work in my app?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">If it has a text field, yes. Thumb Flow types wherever your cursor is — chat apps, editors, terminals, browsers, documents.</p>
+          </div>
+        </div>
+        <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
+          <button type="button" onClick="{{ toggleFaq }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 2px; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; color: #17151F;">
+            Do I need an account to download it?
+            <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
+          </button>
+          <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">No. There is no registration and no login — not to download the installer, and not to use the app afterwards. Download, install, paste your own Groq key once, and you are done.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" data-reveal="1" style="position: relative; z-index: 1; padding: 108px 20px 0;">
+    <div data-accent-soft="1" style="max-width: 1400px; margin: 0 auto; background: #E6E0FB; border-radius: 30px; padding: 74px 40px 78px; text-align: center; position: relative; overflow: hidden;">
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px;">
+        <div style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 999px; background: #141218;">
+          <span style="display: block; width: 8px; height: 8px; border-radius: 999px; background: #EF4444; animation: tfDot 1.4s ease-in-out infinite;"></span>
+          <span style="display: flex; align-items: center; gap: 3px; height: 18px;">
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.1s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.2s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.3s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.4s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.5s infinite;"></i>
+            <i style="width: 2px; height: 18px; border-radius: 2px; background: #fff; animation: tfWave 0.9s ease-in-out 0.6s infinite;"></i>
+          </span>
+        </div>
+        <h2 style="margin: 0; max-width: 760px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(40px, 5.4vw, 72px); line-height: 1.0; letter-spacing: -0.025em;">Say it once. It's already typed.</h2>
+        <p style="margin: 0; max-width: 520px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.66);">Free with your own Groq key. No account, no subscription, no telemetry.</p>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;">
+          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 999px; background: #6D5EF2; color: #fff; font-size: 16px; font-weight: 500; transition: transform 120ms ease, background 120ms ease;" style-active="transform: scale(0.96); background: #5849E0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg>
+            Download for Windows
+          </a>
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 999px; border: 1px solid rgba(23,21,31,0.16); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.06em; color: rgba(23,21,31,0.6);">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg>
+            WINDOWS 10 AND 11
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 40px 32px 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 999px; background: #6D5EF2;">
+        <i style="display: block; width: 2px; height: 7px; border-radius: 2px; background: #fff;"></i>
+        <i style="display: block; width: 2px; height: 11px; border-radius: 2px; background: #fff;"></i>
+        <i style="display: block; width: 2px; height: 8px; border-radius: 2px; background: #fff;"></i>
+      </span>
+      <span style="font-size: 14.5px; color: rgba(23,21,31,0.6);">Developed by RenderLabs · © 2026</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 24px; font-size: 14px; color: rgba(23,21,31,0.55);">
+      <a href="#features" style="color: rgba(23,21,31,0.55);">Features</a>
+      <a href="#how" style="color: rgba(23,21,31,0.55);">How it works</a>
+      <a href="#faq" style="color: rgba(23,21,31,0.55);">FAQ</a>
+      <a href="https://github.com/sayeemkabir/thumb-flow" style="color: rgba(23,21,31,0.55);">GitHub</a>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6D5EF2&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#6D5EF2&quot;,&quot;#0075de&quot;,&quot;#2A9D99&quot;,&quot;#DD5B00&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;softAccent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E6E0FB&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#E6E0FB&quot;,&quot;#DCE9FA&quot;,&quot;#DFF0EE&quot;,&quot;#F6E3D6&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;grain&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:5,&quot;min&quot;:0,&quot;max&quot;:10,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Texture&quot;},&quot;appTiles&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;App river&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const g = (d) => 'https://www.google.com/s2/favicons?domain=' + d + '&sz=128';
+    const d = (h) => 'https://icons.duckduckgo.com/ip3/' + h + '.ico';
+    const term = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#141218"/>' +
+      '<path d="M9 12l4 4-4 4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M17 21h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>');
+
+    const apps = [
+      { n: 'Slack', icon: d('slack.com') },
+      { n: 'VS Code', icon: d('code.visualstudio.com') },
+      { n: 'Terminal / CMD', icon: term },
+      { n: 'WhatsApp', icon: d('whatsapp.com') },
+      { n: 'Telegram', icon: g('telegram.org') },
+      { n: 'Messenger', icon: d('messenger.com') },
+      { n: 'Reddit', icon: g('reddit.com') },
+      { n: 'X', icon: g('x.com') },
+      { n: 'Instagram', icon: g('instagram.com') },
+      { n: 'Facebook', icon: g('facebook.com') },
+      { n: 'Gmail', icon: g('mail.google.com') },
+      { n: 'Outlook', icon: g('outlook.com') },
+      { n: 'Google Docs', icon: g('docs.google.com') },
+      { n: 'Word', icon: g('office.com') },
+      { n: 'Notion', icon: g('notion.so') },
+      { n: 'Discord', icon: g('discord.com') },
+      { n: 'Teams', icon: d('teams.microsoft.com') },
+      { n: 'ChatGPT', icon: g('chatgpt.com') },
+      { n: 'Claude', icon: g('claude.ai') }
+    ];
+
+    return {
+      apps: apps,
+      toggleFaq: (e) => {
+        const btn = e.currentTarget;
+        const panel = btn.parentNode.querySelector('[data-faq-panel]');
+        const plus = btn.querySelector('span');
+        const open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
+        const all = document.querySelectorAll('[data-faq-panel]');
+        for (let i = 0; i < all.length; i++) {
+          all[i].style.maxHeight = '0px';
+          const b = all[i].parentNode.querySelector('button span');
+          if (b) { b.textContent = '+'; b.style.transform = 'none'; }
+        }
+        if (!open) {
+          panel.style.maxHeight = panel.scrollHeight + 'px';
+          if (plus) { plus.textContent = '−'; }
+        }
+      }
+    };
+  }
+
+  componentDidMount() {
+    this._timers = [];
+    this._raf = null;
+    this._calm = !!this.props.reduceMotion ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    this.applyTweaks();
+    this.grain();
+    this.loadIcons();
+    this.arcTiles();
+    this.reveal();
+    this.heroTyper();
+    if (this._calm) { this.freeze(); return; }
+    this.flowCurves();
+    this.typers();
+    this.annotate();
+    this.dashboard();
+    this.stacks();
+  }
+
+  componentWillUnmount() {
+    this._dead = true;
+    if (this._heroIo) { this._heroIo.disconnect(); }
+    (this._timers || []).forEach((t) => { clearTimeout(t); clearInterval(t); });
+    if (this._raf) { cancelAnimationFrame(this._raf); }
+    if (this._io) { this._io.disconnect(); }
+  }
+
+  every(fn, ms) { const t = setInterval(fn, ms); this._timers.push(t); return t; }
+  after(fn, ms) { const t = setTimeout(fn, ms); this._timers.push(t); return t; }
+  q(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  applyTweaks() {
+    const accent = this.props.accent;
+    if (accent) {
+      this.q('[data-accent-bg]').forEach((el) => { el.style.background = accent; });
+      this.q('[data-accent-text]').forEach((el) => { el.style.color = accent; });
+      this.q('[data-accent-stroke]').forEach((el) => { el.setAttribute('stroke', accent); });
+      this.q('[data-accent-glow]').forEach((el) => {
+        el.style.background = 'radial-gradient(circle, ' + accent + '33 0%, ' + accent + '00 62%)';
+      });
+    }
+    const soft = this.props.softAccent;
+    if (soft) { this.q('[data-accent-soft]').forEach((el) => { el.style.background = soft; }); }
+    const grain = this.props.grain;
+    if (typeof grain === 'number') {
+      this.q('[data-grain]').forEach((el) => { el.style.opacity = String(grain / 100); });
+    }
+    if (this.props.appTiles === 'dark') {
+      this.q('[data-tile]').forEach((el) => {
+        el.style.background = 'rgba(255,255,255,0.07)';
+        el.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,0.10)';
+      });
+    }
+  }
+
+  heroTyper() {
+    const wrap = document.querySelector('[data-typed-wrap]');
+    const typed = document.querySelector('[data-typed]');
+    const typo = document.querySelector('[data-typo]');
+    const caret = document.querySelector('[data-caret]');
+    const fin = document.querySelector('[data-final]');
+    const cap = document.querySelector('[data-hero-caption]');
+    const line = document.querySelector('[data-underline]');
+    if (!typed || !typo || !fin) { return; }
+
+    const base = document.createTextNode('');
+    typed.insertBefore(base, typo);
+
+    let len = 0;
+    if (line) {
+      len = line.getTotalLength();
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = len;
+      line.style.transition = 'stroke-dashoffset 450ms ease-out';
+    }
+
+    const staticFinal = () => {
+      if (wrap) { wrap.style.display = 'none'; }
+      fin.style.display = 'block';
+      fin.style.opacity = '1';
+      if (line) { line.style.strokeDashoffset = '0'; }
+      if (cap) { cap.style.opacity = '1'; cap.style.transform = 'none'; }
+    };
+
+    if (this._calm) { staticFinal(); return; }
+
+    const sleep = (ms) => new Promise((res) => { this._timers.push(setTimeout(res, ms)); });
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const solid = () => { caret.style.animation = 'none'; caret.style.opacity = '1'; };
+    const blink = () => { caret.style.animation = 'tfBlink 530ms step-end infinite'; };
+
+    const type = async (text, min, max) => {
+      solid();
+      for (let i = 0; i < text.length; i++) {
+        base.appendData(text[i]);
+        await sleep(rand(min, max));
+        if (this._dead) { return; }
+      }
+    };
+    const flash = async (n) => {
+      const s = base.data;
+      const cut = Math.max(0, s.length - n);
+      base.data = s.slice(0, cut);
+      typo.textContent = s.slice(cut);
+      await sleep(250);
+    };
+    const erase = async (n, speed) => {
+      solid();
+      for (let i = 0; i < n; i++) {
+        if (typo.textContent.length) { typo.textContent = typo.textContent.slice(0, -1); }
+        else if (base.data.length) { base.data = base.data.slice(0, -1); }
+        else { break; }
+        await sleep(speed);
+        if (this._dead) { return; }
+      }
+      typo.textContent = '';
+    };
+    const pause = async (ms) => { blink(); await sleep(ms); };
+    const clear = async () => { base.data = ''; typo.textContent = ''; await sleep(160); };
+
+    const reveal = async () => {
+      caret.style.display = 'none';
+      if (wrap) { wrap.style.opacity = '0'; }
+      await sleep(220);
+      if (wrap) { wrap.style.display = 'none'; }
+      fin.style.display = 'block';
+      document.dispatchEvent(new CustomEvent('thumbflow:heard'));
+      await sleep(20);
+      fin.style.opacity = '1';
+      await sleep(200);
+      if (line) { line.style.strokeDashoffset = '0'; }
+      if (cap) { cap.style.opacity = '1'; cap.style.transform = 'none'; }
+    };
+
+    const run = async () => {
+      await type('Stp typing.', 90, 180); await pause(400); await flash(9); await erase(9, 45);
+      await type('o typing,', 90, 180); await pause(350); await flash(1); await erase(8, 45);
+      await type('typing.', 100, 200); await pause(250); await clear();
+      await type('Stop tying.', 90, 170); await pause(600); await flash(5); await erase(6, 45);
+      await type('typimg.', 90, 170); await pause(400); await flash(4); await erase(7, 40);
+      await type('ntypinmgh.', 45, 90); await pause(300); await flash(10); await erase(15, 30);
+      await type('Stop typmg.', 100, 190); await pause(650); await clear();
+      await reveal();
+    };
+
+    this._inView = true;
+    if (window.IntersectionObserver && wrap) {
+      const io = new IntersectionObserver((es) => { this._inView = es[0].isIntersecting; }, { threshold: 0 });
+      io.observe(wrap);
+      this._heroIo = io;
+    }
+
+    const once = async () => {
+      while (!this._dead && !this._inView) { await sleep(400); }
+      if (!this._dead) { await run(); }
+    };
+    once();
+
+    document.addEventListener('thumbflow:heard', () => {
+      const pill = document.querySelector('[data-pill]');
+      if (!pill) { return; }
+      pill.style.transform = 'scale(1.15)';
+      this.after(() => { pill.style.transform = 'none'; }, 400);
+    });
+  }
+
+  grainTile(size, density, rgb, aMin, aMax, seed) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    let st = seed;
+    const rnd = () => { st = (st * 1664525 + 1013904223) % 4294967296; return st / 4294967296; };
+    for (let i = 0; i < size * size; i++) {
+      const o = i * 4;
+      d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2];
+      d[o + 3] = rnd() < density ? Math.round((aMin + rnd() * (aMax - aMin)) * 255) : 0;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL('image/png');
+  }
+
+  grain() {
+    const layers = this.q('[data-grain-layer]');
+    if (!layers.length) { return; }
+    const tiles = {
+      '1': this.grainTile(260, 0.25, [109, 94, 242], 0.15, 0.95, 20260805),
+      '2': this.grainTile(200, 0.07, [209, 204, 255], 0.3, 1, 776611)
+    };
+    layers.forEach((el) => {
+      const t = tiles[el.dataset.grainLayer] || tiles['1'];
+      el.style.backgroundImage = 'url(' + t + ')';
+    });
+  }
+
+  loadIcons() {
+    this.q('[data-tile] img').forEach((img) => {
+      const src = img.dataset.appSrc || '';
+      img.addEventListener('error', () => this.iconFallback(img));
+      if (src && src.indexOf('{{') === -1) { img.src = src; } else { this.iconFallback(img); }
+    });
+  }
+
+  iconFallback(img) {
+    const tile = img.parentNode;
+    img.style.display = 'none';
+    if (!tile || tile.dataset.fellBack) { return; }
+    tile.dataset.fellBack = '1';
+    const label = (img.getAttribute('alt') || tile.getAttribute('title') || '').trim();
+    const s = document.createElement('span');
+    s.textContent = label ? label.slice(0, 2) : '\u00b7';
+    s.setAttribute('style', "font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;letter-spacing:-0.02em;color:#17151F;");
+    tile.appendChild(s);
+  }
+
+  arcTiles() {
+    const tiles = this.q('[data-tile]');
+    const per = tiles.length / 2 || 1;
+    tiles.forEach((el, i) => {
+      const t = (i % per) / per;
+      el.style.transform = 'translateY(' + (-Math.sin(t * Math.PI) * 26).toFixed(1) + 'px)';
+    });
+  }
+
+  reveal() {
+    const els = this.q('[data-reveal]');
+    if (this._calm || !window.IntersectionObserver) { return; }
+    els.forEach((el) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 380ms ease-out, transform 380ms ease-out';
+    });
+    this._io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.intersectionRatio > 0.04) {
+          en.target.style.opacity = '1';
+          en.target.style.transform = 'none';
+          this._io.unobserve(en.target);
+        }
+      });
+    }, { threshold: [0, 0.05], rootMargin: '0px 0px -6% 0px' });
+    els.forEach((el) => this._io.observe(el));
+  }
+
+  freeze() {
+    this.q('[data-anim]').forEach((el) => { el.style.animationPlayState = 'paused'; });
+    document.querySelectorAll('i[style*="tfWave"]').forEach((el) => { el.style.animationPlayState = 'paused'; el.style.transform = 'scaleY(0.7)'; });
+    this.q('[data-anno="filler"]').forEach((el) => { el.style.maxWidth = '0px'; el.style.opacity = '0'; });
+    this.q('[data-anno="wrong"]').forEach((el) => { el.style.maxWidth = '0px'; el.style.opacity = '0'; });
+    this.q('[data-anno^="tag-"]').forEach((el) => { el.style.opacity = '1'; el.style.transform = 'none'; });
+  }
+
+  flowCurves() {
+    const flows = this.q('[data-flow]');
+    if (!flows.length) { return; }
+    const speeds = [0.013, 0.010];
+    const offs = flows.map((el, i) => -40 - i * 45);
+    const tick = () => {
+      flows.forEach((el, i) => {
+        offs[i] += speeds[i % speeds.length];
+        if (offs[i] > 102) { offs[i] = -42; }
+        el.setAttribute('startOffset', offs[i].toFixed(2) + '%');
+      });
+      this._raf = requestAnimationFrame(tick);
+    };
+    this._raf = requestAnimationFrame(tick);
+  }
+
+  typeLoop(el, text, msPerChar, holdMs, startDelay) {
+    if (!el) { return; }
+    let i = 0;
+    const step = () => {
+      el.textContent = text.slice(0, i);
+      if (i < text.length) { i += 1; this.after(step, msPerChar); }
+      else { this.after(() => { i = 0; el.textContent = ''; this.after(step, 400); }, holdMs); }
+    };
+    el.textContent = '';
+    this.after(step, startDelay || 0);
+  }
+
+  typers() {
+    const chat = document.querySelector('[data-type="chat"]');
+    this.typeLoop(chat, "Shipping the pill redesign today, reviewing the transcript guardrail after lunch, then I'm on support.", 34, 3200, 600);
+
+    const rel = document.querySelector('[data-type="release"]');
+    this.typeLoop(rel, "Let's meet at 4pm. I'll tell the team and bring the deck.", 42, 2600, 300);
+
+    const slowText = 'Can you review the updated pricing section and send';
+    const fastText = "Can you review the updated pricing section and send it back before the sync? I added the new plan rows and fixed the footnotes.";
+    const slow = document.querySelector('[data-type="slow"]');
+    const fast = document.querySelector('[data-type="fast"]');
+    const barSlow = document.querySelector('[data-bar="slow"]');
+    const barFast = document.querySelector('[data-bar="fast"]');
+    const cycle = 11000;
+    const run = () => {
+      if (slow) { slow.textContent = ''; }
+      if (fast) { fast.textContent = ''; }
+      let si = 0; let fi = 0;
+      const sTick = () => {
+        if (si <= slowText.length && slow) {
+          slow.textContent = slowText.slice(0, si);
+          if (barSlow) { barSlow.style.width = Math.round((si / slowText.length) * 100) + '%'; }
+          si += 1; this.after(sTick, 210);
+        }
+      };
+      const fTick = () => {
+        if (fi <= fastText.length && fast) {
+          fast.textContent = fastText.slice(0, fi);
+          if (barFast) { barFast.style.width = Math.round((fi / fastText.length) * 100) + '%'; }
+          fi += 1; this.after(fTick, 42);
+        }
+      };
+      sTick(); fTick();
+    };
+    run();
+    this.every(run, cycle);
+  }
+
+  annotate() {
+    const filler = document.querySelector('[data-anno="filler"]');
+    const wrong = document.querySelector('[data-anno="wrong"]');
+    const right = document.querySelector('[data-anno="right"]');
+    const tagF = document.querySelector('[data-anno="tag-filler"]');
+    const tagC = document.querySelector('[data-anno="tag-fix"]');
+    const tagS = document.querySelector('[data-anno="tag-stamp"]');
+    const accent = this.props.accent || '#6D5EF2';
+    const show = (el) => { if (el) { el.style.opacity = '1'; el.style.transform = 'none'; } };
+    const hide = (el) => { if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; } };
+
+    const reset = () => {
+      [filler, wrong].forEach((el) => {
+        if (!el) { return; }
+        el.style.maxWidth = el === filler ? '400px' : '620px';
+        el.style.opacity = '1';
+        el.style.textDecoration = 'none';
+        el.style.color = '#17151F';
+      });
+      if (right) { right.style.background = 'transparent'; right.style.color = '#17151F'; }
+      [tagF, tagC, tagS].forEach(hide);
+    };
+
+    const cycle = () => {
+      reset();
+      this.after(() => {
+        if (filler) { filler.style.textDecoration = 'line-through'; filler.style.color = '#EF4444'; }
+        show(tagF);
+      }, 1200);
+      this.after(() => { if (filler) { filler.style.maxWidth = '0px'; filler.style.opacity = '0'; } }, 2100);
+      this.after(() => {
+        if (wrong) { wrong.style.textDecoration = 'line-through'; wrong.style.color = accent; }
+        show(tagC);
+      }, 3100);
+      this.after(() => {
+        if (wrong) { wrong.style.maxWidth = '0px'; wrong.style.opacity = '0'; }
+        if (right) { right.style.background = 'rgba(109,94,242,0.14)'; }
+      }, 4000);
+      this.after(() => show(tagS), 5000);
+    };
+    cycle();
+    this.every(cycle, 9000);
+  }
+
+  dashboard() {
+    const words = document.querySelector('[data-live="words"]');
+    const saved = document.querySelector('[data-live="saved"]');
+    const pct = document.querySelector('[data-live="pct"]');
+    const meter = document.querySelector('[data-live="meter"]');
+    const todayBar = document.querySelector('[data-live="today-bar"]');
+    let n = 1428;
+    let p = 18;
+
+    this.every(() => {
+      n += 3 + Math.floor(Math.random() * 8);
+      if (words) { words.textContent = n.toLocaleString('en-US'); }
+      const mins = Math.round(n / 45);
+      if (saved) { saved.textContent = mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm'; }
+      if (p < 46) {
+        p += 0.4;
+        if (pct) { pct.textContent = Math.round(p) + '%'; }
+        if (meter) { meter.style.width = p.toFixed(1) + '%'; }
+        if (todayBar) { todayBar.style.height = Math.min(96, 30 + p) + '%'; }
+      }
+    }, 1100);
+
+    const fmt = (s) => (s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : Math.floor(s / 3600) + 'h ago');
+    const rows = this.q('[data-row]');
+    this.every(() => {
+      rows.forEach((r) => {
+        const t = (parseInt(r.dataset.ts, 10) || 0) + 1;
+        r.dataset.ts = String(t);
+        const el = r.querySelector('[data-rowts]');
+        if (el) { el.textContent = fmt(t); }
+      });
+    }, 1000);
+
+    const pool = [
+      'Standup: shipped the guardrail, reviewing history next.',
+      "Can you send me the invoice when you get a chance?",
+      'git commit -m "fix caret drift in the floating pill"',
+      'Draft a reply saying we can meet Thursday morning.',
+      'Adding the offline model note to the README today.'
+    ];
+    let k = 0;
+    this.every(() => {
+      const first = rows[0];
+      if (!first) { return; }
+      const texts = rows.map((r) => r.querySelector('[data-rowtext]').textContent);
+      const stamps = rows.map((r) => parseInt(r.dataset.ts, 10) || 0);
+      const next = pool[k % pool.length];
+      k += 1;
+      first.style.opacity = '0';
+      first.style.transform = 'translateY(-6px)';
+      this.after(() => {
+        rows.forEach((r, i) => {
+          const txt = i === 0 ? next : texts[i - 1];
+          const ts = i === 0 ? 1 : stamps[i - 1];
+          r.querySelector('[data-rowtext]').textContent = txt;
+          r.dataset.ts = String(ts);
+          r.querySelector('[data-rowts]').textContent = fmt(ts);
+        });
+        first.style.transform = 'translateY(6px)';
+        this.after(() => { first.style.opacity = '1'; first.style.transform = 'none'; }, 40);
+      }, 420);
+    }, 7000);
+  }
+
+  stacks() {
+    ['snip', 'lang'].forEach((key, idx) => {
+      const wrap = document.querySelector('[data-stack="' + key + '"]');
+      if (!wrap) { return; }
+      this.after(() => {
+        this.every(() => {
+          const first = wrap.firstElementChild;
+          if (!first) { return; }
+          first.style.transform = 'translateY(-10px) scale(0.94)';
+          first.style.opacity = '0';
+          this.after(() => {
+            wrap.appendChild(first);
+            first.style.transform = 'translateY(8px) scale(0.96)';
+            this.after(() => { first.style.opacity = '1'; first.style.transform = 'none'; }, 30);
+          }, 320);
+        }, 2400);
+      }, idx * 900);
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ let helper = null;
 function ensureHelper() {
   if (helper && helper.exitCode === null) return helper;
   const script = `
+$ErrorActionPreference = 'Stop'
 $ws = New-Object -ComObject WScript.Shell
 while ($true) {
   $line = [Console]::In.ReadLine()
@@ -21,8 +22,14 @@ while ($true) {
     stdio: ['pipe', 'pipe', 'ignore'],
     windowsHide: true
   });
-  helper.on('error', () => { helper = null; });
-  return helper;
+  const h = helper;
+  const gone = () => { if (helper === h) helper = null; };
+  h.on('error', gone);
+  h.on('exit', gone);
+  // writing to a helper that just died emits 'error' on stdin; unhandled, that
+  // would take the whole app down
+  h.stdin.on('error', gone);
+  return h;
 }
 
 function sendPasteKeystroke() {
@@ -45,20 +52,39 @@ function sendPasteKeystroke() {
   return new Promise((resolve) => {
     const h = ensureHelper();
     if (!h) return resolve(false);
-    const onData = (d) => {
-      if (d.toString().includes('ok')) {
-        h.stdout.off('data', onData);
-        resolve(true);
-      }
+    const finish = (ok) => {
+      clearTimeout(timer);
+      h.stdout.off('data', onData);
+      h.off('exit', onExit);
+      resolve(ok);
     };
+    const onData = (d) => { if (d.toString().includes('ok')) finish(true); };
+    const onExit = () => finish(false);
+    // a helper that stopped answering would fail every later paste too: replace it
+    const timer = setTimeout(() => { h.kill(); finish(false); }, 5000);
     h.stdout.on('data', onData);
+    h.on('exit', onExit);
     h.stdin.write('paste\n');
-    setTimeout(() => { h.stdout.off('data', onData); resolve(false); }, 3000);
   });
 }
 
+// Everything Electron can put back: text, rich text and images. Returns null when
+// there is nothing restorable (empty, or copied files).
+function snapshotClipboard() {
+  const data = {};
+  const text = clipboard.readText();
+  const html = clipboard.readHTML();
+  const rtf = clipboard.readRTF();
+  const image = clipboard.readImage();
+  if (text) data.text = text;
+  if (html) data.html = html;
+  if (rtf) data.rtf = rtf;
+  if (!image.isEmpty()) data.image = image;
+  return Object.keys(data).length ? data : null;
+}
+
 async function pasteText(text) {
-  const previous = clipboard.readText();
+  const previous = snapshotClipboard();
   clipboard.writeText(text);
   // tiny delay so the clipboard write settles before the keystroke
   await new Promise(r => setTimeout(r, 60));
@@ -66,7 +92,7 @@ async function pasteText(text) {
   if (pasted) {
     // restore the user's old clipboard after the paste has been consumed
     setTimeout(() => {
-      if (clipboard.readText() === text) clipboard.writeText(previous);
+      if (previous && clipboard.readText() === text) clipboard.write(previous);
     }, 1500);
   }
   // on failure, leave the dictated text on the clipboard so nothing is lost
@@ -83,9 +109,14 @@ function sendDummyKey() {
   if (h) { try { h.stdin.write('dummy\n'); } catch { /* helper died, harmless */ } }
 }
 
+// Start the helper ahead of the first dictation (PowerShell takes ~0.5s to boot).
+function warmUp() {
+  if (PLATFORM === 'win32') ensureHelper();
+}
+
 function shutdown() {
   if (helper && helper.exitCode === null) helper.kill();
   helper = null;
 }
 
-module.exports = { pasteText, sendDummyKey, shutdown };
+module.exports = { pasteText, sendDummyKey, warmUp, shutdown };

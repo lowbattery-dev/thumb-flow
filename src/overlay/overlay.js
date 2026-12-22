@@ -10,21 +10,21 @@ const BAR_COUNT = 16;
 for (let i = 0; i < BAR_COUNT; i++) barsEl.appendChild(document.createElement('span'));
 const bars = [...barsEl.children];
 
-let mediaStream = null;
-let audioCtx = null;
-let procNode = null;
-let analyser = null;
+let mic = null; // { stream, ctx, proc, analyser } while the microphone is open
 let chunks = [];
 let capturing = false;
 let rafId = null;
 let idleTimer = null;
 
 let fsActive = false;
+let current = 'idle';
+let processingTimer = null;
 
 function setState(state) {
   // cloaked = a fullscreen app is running AND the pill is idle. Recording /
   // processing / done states always show (Ctrl+Win during a video), then the
   // return to idle fades the pill back out under the fullscreen app.
+  current = state;
   const cloaked = fsActive && state === 'idle';
   pill.className = state + (cloaked ? ' cloaked' : '');
 }
@@ -71,38 +71,53 @@ async function openMic() {
   let preferred = '';
   try { preferred = (await window.thumbflow.getSettings()).micDeviceId || ''; } catch { /* default */ }
   const deviceId = await resolveDeviceId(preferred);
+  let stream;
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       audio: deviceId ? { ...base, deviceId: { exact: deviceId } } : base
     });
   } catch (err) {
     if (!deviceId) throw err;
     // resolved device unavailable — last resort: plain default
-    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: base });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: base });
   }
-  audioCtx = new AudioContext();
-  const source = audioCtx.createMediaStreamSource(mediaStream);
-  analyser = audioCtx.createAnalyser();
-  analyser.fftSize = 64;
-  procNode = audioCtx.createScriptProcessor(4096, 1, 1);
-  procNode.onaudioprocess = (e) => {
-    if (capturing) chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-  };
-  source.connect(analyser);
-  source.connect(procNode);
-  procNode.connect(audioCtx.destination); // required for ScriptProcessor to fire
+  // returned, not stored globally: two quick presses can have two opens in
+  // flight, and each must only ever close its own
+  const opened = { stream };
+  try {
+    const ctx = opened.ctx = new AudioContext();
+    const source = ctx.createMediaStreamSource(stream);
+    opened.analyser = ctx.createAnalyser();
+    opened.analyser.fftSize = 64;
+    const proc = opened.proc = ctx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = (e) => {
+      if (capturing && mic === opened) chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    };
+    source.connect(opened.analyser);
+    source.connect(proc);
+    proc.connect(ctx.destination); // required for ScriptProcessor to fire
+    return opened;
+  } catch (err) {
+    releaseMic(opened);
+    throw err;
+  }
 }
 
+// release the microphone completely: OS mic indicator turns off
+function releaseMic(m) {
+  if (!m) return;
+  try { if (m.proc) m.proc.disconnect(); } catch {}
+  try { m.stream.getTracks().forEach(t => t.stop()); } catch {}
+  try { if (m.ctx) m.ctx.close().catch(() => {}); } catch {}
+}
 function closeMic() {
-  // release the microphone completely: OS mic indicator turns off
-  try { if (procNode) procNode.disconnect(); } catch {}
-  try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch {}
-  try { if (audioCtx) audioCtx.close(); } catch {}
-  mediaStream = null; audioCtx = null; procNode = null; analyser = null;
+  releaseMic(mic);
+  mic = null;
 }
 
 function drawBars() {
-  if (!analyser) return;
+  if (!mic) return;
+  const { analyser } = mic;
   const data = new Uint8Array(analyser.frequencyBinCount);
   analyser.getByteFrequencyData(data);
   for (let i = 0; i < BAR_COUNT; i++) {
@@ -121,7 +136,9 @@ function stopBars() {
 // window, the stop must still win — otherwise the freshly opened stream is
 // orphaned and the OS mic indicator stays on forever (the "mic stays on" bug).
 let opening = false;
+let captureStartedAt = 0;
 let session = 0;
+const MIC_OPEN_MS = 8000;
 
 async function startCapture() {
   clearTimeout(idleTimer);
@@ -130,33 +147,55 @@ async function startCapture() {
   try {
     setState('recording');
     chunks = [];
-    await openMic();
+    const opened = await openMicWithDeadline();
     if (mySession !== session) {
-      // released before the mic finished opening — close it, don't record
-      closeMic();
-      setState('idle');
+      // released before the mic finished opening — close it, don't record.
+      // The pill's look now belongs to whatever happened since.
+      releaseMic(opened);
       return;
     }
+    closeMic();
+    mic = opened;
     capturing = true;
+    captureStartedAt = Date.now();
     drawBars();
   } catch (err) {
+    if (mySession !== session) return;
     closeMic();
     setState('error');
     label.textContent = 'mic access failed';
     window.thumbflow.audioError('Mic access failed: ' + err.message);
     backToIdle(3000);
   } finally {
-    opening = false;
+    if (mySession === session) opening = false;
   }
+}
+
+// After sleep an audio driver can leave getUserMedia pending forever.
+function openMicWithDeadline() {
+  const attempt = openMic();
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => {
+      attempt.then(releaseMic, () => {}); // if it ever does open, let go of it
+      reject(new Error('the microphone did not respond'));
+    }, MIC_OPEN_MS);
+    attempt.then((m) => { clearTimeout(t); resolve(m); }, (e) => { clearTimeout(t); reject(e); });
+  });
 }
 
 function stopCapture() {
   session++; // invalidates any startCapture still waiting on openMic
-  if (!capturing) { closeMic(); setState('idle'); return; }
+  opening = false;
+  if (!capturing) {
+    closeMic();
+    // leave an error message (e.g. mic access failed) up for its full time
+    if (current !== 'error') setState('idle');
+    return;
+  }
   capturing = false;
   stopBars();
 
-  const inputRate = audioCtx ? audioCtx.sampleRate : 48000;
+  const inputRate = mic ? mic.ctx.sampleRate : 48000;
   closeMic(); // mic OFF immediately on release
 
   const total = chunks.reduce((n, c) => n + c.length, 0);
@@ -165,8 +204,16 @@ function stopCapture() {
   for (const c of chunks) { all.set(c, off); off += c.length; }
   chunks = [];
 
-  if (total < inputRate * 0.25) { // <250ms of audio: accidental tap, ignore
-    setState('idle');
+  if (total < inputRate * 0.25) {
+    if (Date.now() - captureStartedAt < 1500) { // accidental tap, ignore
+      setState('idle');
+      return;
+    }
+    // held long enough to speak, but the device delivered nothing: say so
+    // instead of silently dropping the dictation
+    setState('error');
+    label.textContent = 'no audio from mic — check Settings';
+    backToIdle(3500);
     return;
   }
 
@@ -199,6 +246,15 @@ function stopCapture() {
 
   setState('processing');
   label.textContent = 'transcribing…';
+  // the main process always reports back; if it somehow never does, don't sit
+  // on "transcribing…" forever
+  clearTimeout(processingTimer);
+  processingTimer = setTimeout(() => {
+    if (current !== 'processing') return;
+    setState('error');
+    label.textContent = 'timed out, please try again';
+    backToIdle(4000);
+  }, 8 * 60 * 1000);
   const wav = encodeWav16k(all, inputRate);
   window.thumbflow.sendAudio(wav);
 }
@@ -267,19 +323,32 @@ navigator.mediaDevices.addEventListener('devicechange', () => {
 // Janitor: whatever else ever goes wrong, an open mic with no dictation in
 // progress gets force-released within 5 seconds.
 setInterval(() => {
-  if (!capturing && !opening && mediaStream) closeMic();
+  if (!capturing && !opening && mic) closeMic();
 }, 5000);
 
+const isDictating = () => capturing || opening;
+
 window.thumbflow.onMessage((msg) => {
+  // the previous dictation finishing must not replace the pill of the one being
+  // spoken now
+  if (isDictating() && (msg.state === 'done' || msg.state === 'error')) return;
   switch (msg.state) {
     case 'fullscreen':
       fsActive = Boolean(msg.active);
       // re-apply the current visual state so the cloak fades in/out smoothly
-      setState(pill.className.replace(' cloaked', '') || 'idle');
+      setState(current);
       break;
+    case 'ping': requestAnimationFrame(() => window.thumbflow.pong()); break;
     case 'record-start': startCapture(); break;
     case 'record-stop': stopCapture(); break;
-    case 'processing': break; // already showing it
+    case 'processing':
+      // an earlier dictation just finished and showed "pasted"; this one is still going
+      if (!isDictating()) {
+        clearTimeout(idleTimer);
+        setState('processing');
+        label.textContent = 'transcribing…';
+      }
+      break;
     case 'done':
       setState('done');
       label.textContent = msg.note ? `pasted ✓ ${msg.note}` : 'pasted ✓';

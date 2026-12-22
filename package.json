@@ -1,10 +1,12 @@
 {
   "name": "thumbflow",
-  "version": "1.5.0",
-  "description": "Thumb Flow — local Wispr Flow-style voice dictation for Windows. Hold Ctrl+Win or click the pill, speak, get clean text pasted anywhere.",
+  "version": "1.6.0",
+  "description": "Thumb Flow: hold a key, speak, and clean text lands in any app. Free voice dictation for Windows with your own Groq key.",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/unit.test.js",
+    "test:e2e": "node test/e2e/run.js",
     "setup-local": "node scripts/setup-local.mjs",
     "dist": "electron-builder --win nsis",
     "dist:mac": "electron-builder --mac",
@@ -35,7 +37,8 @@
       "oneClick": true,
       "perMachine": false,
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Thumb-Flow-Setup.${ext}"
     },
     "copyright": "Copyright (c) 2026 Rezwan Kabir",
     "mac": {
@@ -54,7 +57,8 @@
       "icon": "assets/icon.png",
       "category": "Utility",
       "maintainer": "Rezwan Kabir <rezwanksayeem@gmail.com>"
-    }
+    },
+    "artifactName": "Thumb-Flow-${os}-${arch}.${ext}"
   },
   "dependencies": {
     "uiohook-napi": "^1.5.4"
@@ -62,5 +66,10 @@
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^26.15.3"
+  },
+  "homepage": "https://thumb-flow.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sayeemkabir/thumb-flow.git"
   }
 }

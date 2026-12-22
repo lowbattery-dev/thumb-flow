@@ -48,13 +48,13 @@ function transcribe(wavBuffer, settings) {
     if (!bin || !model) {
       return reject(new Error('Local model not installed'));
     }
-    const tmp = path.join(os.tmpdir(), `kabirflow-${Date.now()}.wav`);
+    const tmp = path.join(os.tmpdir(), `thumbflow-${Date.now()}.wav`);
     fs.writeFileSync(tmp, wavBuffer);
 
     const args = ['-m', model, '-f', tmp, '-nt', '-np', '-t', String(Math.max(1, os.cpus().length - 1))];
     const { normalizeLanguage } = require('./lang');
     const lang = normalizeLanguage(settings.language);
-    if (lang) args.push('-l', lang);
+    args.push('-l', lang || 'auto'); // whisper.cpp assumes English unless told to detect
 
     execFile(bin, args, { timeout: 120000, maxBuffer: 10 * 1024 * 1024 }, (err, stdout) => {
       fs.rm(tmp, { force: true }, () => {});

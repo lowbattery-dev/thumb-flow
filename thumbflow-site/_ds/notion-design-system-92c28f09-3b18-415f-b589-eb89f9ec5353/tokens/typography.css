@@ -1,0 +1,95 @@
+/* ============================================================
+   TYPOGRAPHY — Notion design system
+   One family carries everything: tight, heavy, quiet-confident.
+   Negative tracking grows with size; body stays calm at 400.
+   ============================================================ */
+
+:root {
+  /* ---- Family ---- */
+  --font-sans: "NotionInter", Inter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-feature-settings: "lnum" 1, "locl" 1;
+
+  /* ---- Weights ---- */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Role: display-1 (hero headline) ---- */
+  --display-1-size: 64px;
+  --display-1-weight: 700;
+  --display-1-line: 1.0; /* @kind other */
+  --display-1-tracking: -2.125px; /* @kind other */
+
+  /* ---- Role: display-2 (large section headlines) ---- */
+  --display-2-size: 54px;
+  --display-2-weight: 700;
+  --display-2-line: 1.04; /* @kind other */
+  --display-2-tracking: -1.875px; /* @kind other */
+
+  /* ---- Role: heading-1 (section headlines) ---- */
+  --heading-1-size: 40px;
+  --heading-1-weight: 700;
+  --heading-1-line: 1.1; /* @kind other */
+  --heading-1-tracking: -1px; /* @kind other */
+
+  /* ---- Role: heading-2 (sub-section) ---- */
+  --heading-2-size: 26px;
+  --heading-2-weight: 700;
+  --heading-2-line: 1.23; /* @kind other */
+  --heading-2-tracking: -0.625px; /* @kind other */
+
+  /* ---- Role: heading-3 (card titles) ---- */
+  --heading-3-size: 22px;
+  --heading-3-weight: 700;
+  --heading-3-line: 1.27; /* @kind other */
+  --heading-3-tracking: -0.25px; /* @kind other */
+
+  /* ---- Role: title (feature titles, callouts) ---- */
+  --title-size: 20px;
+  --title-weight: 600;
+  --title-line: 1.4; /* @kind other */
+  --title-tracking: -0.125px; /* @kind other */
+
+  /* ---- Role: body-md (default body) ---- */
+  --body-md-size: 16px;
+  --body-md-weight: 400;
+  --body-md-line: 1.5; /* @kind other */
+  --body-md-tracking: 0; /* @kind other */
+
+  /* ---- Role: body-sm (dense body, table rows, nav) ---- */
+  --body-sm-size: 15px;
+  --body-sm-weight: 400;
+  --body-sm-line: 1.33; /* @kind other */
+  --body-sm-tracking: 0; /* @kind other */
+
+  /* ---- Role: button ---- */
+  --button-size: 16px;
+  --button-weight: 500;
+  --button-line: 1.5; /* @kind other */
+  --button-tracking: 0; /* @kind other */
+
+  /* ---- Role: caption (captions, footnotes) ---- */
+  --caption-size: 14px;
+  --caption-weight: 400;
+  --caption-line: 1.43; /* @kind other */
+  --caption-tracking: 0; /* @kind other */
+
+  /* ---- Role: eyebrow (pill badges, small labels) ---- */
+  --eyebrow-size: 12px;
+  --eyebrow-weight: 600;
+  --eyebrow-line: 1.33; /* @kind other */
+  --eyebrow-tracking: 0.125px; /* @kind other */
+}
+
+/* ---- Convenience role classes (optional shorthand for cards/kits) ---- */
+.ds-display-1 { font: var(--display-1-weight) var(--display-1-size)/var(--display-1-line) var(--font-sans); letter-spacing: var(--display-1-tracking); }
+.ds-display-2 { font: var(--display-2-weight) var(--display-2-size)/var(--display-2-line) var(--font-sans); letter-spacing: var(--display-2-tracking); }
+.ds-heading-1 { font: var(--heading-1-weight) var(--heading-1-size)/var(--heading-1-line) var(--font-sans); letter-spacing: var(--heading-1-tracking); }
+.ds-heading-2 { font: var(--heading-2-weight) var(--heading-2-size)/var(--heading-2-line) var(--font-sans); letter-spacing: var(--heading-2-tracking); }
+.ds-heading-3 { font: var(--heading-3-weight) var(--heading-3-size)/var(--heading-3-line) var(--font-sans); letter-spacing: var(--heading-3-tracking); }
+.ds-title     { font: var(--title-weight) var(--title-size)/var(--title-line) var(--font-sans); letter-spacing: var(--title-tracking); }
+.ds-body-md   { font: var(--body-md-weight) var(--body-md-size)/var(--body-md-line) var(--font-sans); }
+.ds-body-sm   { font: var(--body-sm-weight) var(--body-sm-size)/var(--body-sm-line) var(--font-sans); }
+.ds-caption   { font: var(--caption-weight) var(--caption-size)/var(--caption-line) var(--font-sans); }
+.ds-eyebrow   { font: var(--eyebrow-weight) var(--eyebrow-size)/var(--eyebrow-line) var(--font-sans); letter-spacing: var(--eyebrow-tracking); }

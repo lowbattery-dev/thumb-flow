@@ -10,7 +10,7 @@ const usagePath = () => path.join(dir(), 'usage.json');
 
 const DEFAULTS = {
   groqApiKey: '',
-  llmModel: 'llama-3.3-70b-versatile',
+  llmModel: 'openai/gpt-oss-120b',
   // full large-v3 (not turbo): noticeably better on accents and short words
   transcriptionModel: 'whisper-large-v3',
   tone: 'casual', // formal | casual | very casual
@@ -25,6 +25,10 @@ const DEFAULTS = {
   hotkey: 'ctrl+win'
 };
 
+// Shut down by Groq in August 2026. Older versions wrote the default model into
+// settings.json, so it has to be replaced on read.
+const RETIRED_MODELS = new Set(['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']);
+
 function readJson(p, fallback) {
   // strip a UTF-8 BOM if present — files edited by external tools may carry one,
   // and JSON.parse throws on it (which would silently wipe the user's settings)
@@ -32,11 +36,23 @@ function readJson(p, fallback) {
 }
 function writeJson(p, data) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, JSON.stringify(data, null, 2), 'utf8');
+  // write-then-rename: a crash or power cut mid-write must not truncate the file
+  // (that would lose the user's API key and settings)
+  const tmp = p + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  try {
+    fs.renameSync(tmp, p);
+  } catch {
+    // antivirus/indexers can briefly lock the target on Windows
+    fs.copyFileSync(tmp, p);
+    fs.rmSync(tmp, { force: true });
+  }
 }
 
 function getSettings() {
-  return { ...DEFAULTS, ...readJson(settingsPath(), {}) };
+  const s = { ...DEFAULTS, ...readJson(settingsPath(), {}) };
+  if (RETIRED_MODELS.has(s.llmModel)) s.llmModel = DEFAULTS.llmModel;
+  return s;
 }
 function saveSettings(patch) {
   const next = { ...getSettings(), ...patch };
@@ -60,12 +76,24 @@ function clearHistory() {
 }
 
 // ---- usage stats (per-day counters + last-seen Groq rate-limit headers) ----
+// Days are the user's local days: with UTC keys "today" rolled over mid-morning in Asia.
+function dayKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function getUsage() {
   return readJson(usagePath(), { days: {}, limits: {} });
 }
 function recordUsage({ words, audioSeconds, engine }) {
   const u = getUsage();
-  const key = new Date().toISOString().slice(0, 10);
+  const key = dayKey();
+  // all-time totals are kept separately, since only 90 days of detail are stored
+  if (!u.total) {
+    u.total = { words: 0, dictations: 0 };
+    for (const x of Object.values(u.days)) { u.total.words += x.words; u.total.dictations += x.dictations; }
+  }
+  u.total.words += words;
+  u.total.dictations += 1;
   const d = u.days[key] || { dictations: 0, words: 0, audioSeconds: 0, groq: 0, local: 0 };
   d.dictations += 1;
   d.words += words;

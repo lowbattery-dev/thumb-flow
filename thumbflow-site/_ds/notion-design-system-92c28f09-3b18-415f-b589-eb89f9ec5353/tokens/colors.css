@@ -1,0 +1,42 @@
+/* ============================================================
+   COLORS — Notion design system
+   The system whispers in greys + blacks, says exactly one
+   thing in colour (Notion blue), and reserves a decorative
+   sticker palette for illustration only — never structure.
+   ============================================================ */
+
+:root {
+  /* ---- Brand & structural accent (the ONLY action colour) ---- */
+  --color-primary: #0075de;          /* Notion Blue — CTA fill, links, active/focus */
+  --color-primary-active: #005bab;   /* Pressed blue — primary CTA press state */
+  --color-on-primary: #ffffff;       /* Text/glyphs on primary */
+  --color-secondary: #213183;        /* Deep Indigo — dark hero "night" band */
+
+  /* ---- Decorative sticker palette (illustration / dots ONLY) ---- */
+  --color-accent-sky: #62aef0;
+  --color-accent-purple: #d6b6f6;
+  --color-accent-purple-deep: #391c57;
+  --color-accent-pink: #ff64c8;
+  --color-accent-orange: #dd5b00;
+  --color-accent-orange-deep: #793400;
+  --color-accent-teal: #2a9d99;
+  --color-accent-green: #1aae39;
+  --color-accent-brown: #523410;
+
+  /* ---- Surfaces ---- */
+  --color-canvas: #ffffff;           /* card / panel / nav / field surface */
+  --color-surface: #ffffff;          /* alias — component surfaces */
+  --color-canvas-soft: #f6f5f4;      /* signature warm paper page canvas + footer */
+  --color-hairline: #e6e6e6;         /* 1px borders + dividers */
+
+  /* ---- Text ---- */
+  --color-ink: #000000;              /* headings + body (render ~95% alpha) */
+  --color-ink-95: rgba(0, 0, 0, 0.95); /* soft true-black for body/heads */
+  --color-ink-secondary: #31302e;    /* secondary body + footer */
+  --color-ink-muted: #615d59;        /* supporting / muted copy */
+  --color-ink-faint: #a39e98;        /* captions, metadata, placeholders */
+
+  /* ---- Misc ---- */
+  --color-input-border: #dddddd;     /* deliberately tighter field border */
+  --color-overlay-soft: rgba(0, 0, 0, 0.05); /* translucent icon-button fill */
+}

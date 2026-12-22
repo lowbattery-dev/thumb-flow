@@ -6,9 +6,29 @@ name: Build installers
 on:
   workflow_dispatch:
   push:
+    branches: ['master', 'launch-*']
     tags: ['v*']
 
 jobs:
+  # Drives the real app on a real Windows desktop: crashes it, hides it, sleeps it.
+  # One job per group, so they run at the same time.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [load-1, load-2, overlap, sleep, crash, windows, network]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node test/e2e/run.js ${{ matrix.group }}
+
   build:
     strategy:
       fail-fast: false
@@ -54,7 +74,7 @@ jobs:
           fi
 
       - name: Build installers
-        run: npx electron-builder ${{ matrix.args }}
+        run: npx electron-builder ${{ matrix.args }} --publish never
         env:
           # no Apple certificate — produce an unsigned mac build
           CSC_IDENTITY_AUTO_DISCOVERY: "false"

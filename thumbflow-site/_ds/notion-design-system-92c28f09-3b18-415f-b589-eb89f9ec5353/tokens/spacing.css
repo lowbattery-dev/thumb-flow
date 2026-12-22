@@ -1,0 +1,19 @@
+/* ============================================================
+   SPACING — Notion design system
+   Base unit 8px. Whitespace is the primary grouping device.
+   ============================================================ */
+
+:root {
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;   /* card interior padding */
+  --space-xl: 28px;
+  --space-xxl: 32px;  /* footer band padding, big section gaps */
+
+  /* Containers */
+  --container-wide: 1300px;
+  --container-default: 1080px;
+  --gutter: 24px;
+}

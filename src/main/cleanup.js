@@ -44,16 +44,7 @@ async function cleanOnline(rawText, settings) {
     { role: 'system', content: buildSystemPrompt(settings) },
     { role: 'user', content: `<transcript>${rawText}</transcript>` }
   ];
-  try {
-    return (await groq.chat(messages, settings)) || rawText;
-  } catch (err) {
-    if (err.status === 429) {
-      // primary model's minute-quota hit — retry once on the high-limit small model
-      // (this cleanup task is simple enough that quality is equivalent)
-      return (await groq.chat(messages, settings, 'llama-3.1-8b-instant')) || rawText;
-    }
-    throw err;
-  }
+  return (await groq.chat(messages, settings, rawText.length)) || rawText;
 }
 
 const FILLERS = /\b(um+|uh+|erm+|hmm+)\b[,.]?\s*/gi;
@@ -62,7 +53,7 @@ function cleanOffline(rawText, settings) {
   let text = rawText.replace(FILLERS, '').replace(/\s+/g, ' ').trim();
   for (const s of settings.snippets || []) {
     const re = new RegExp(s.trigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    text = text.replace(re, s.expansion);
+    text = text.replace(re, () => s.expansion); // function form: a "$" in the expansion is literal
   }
   return text;
 }

@@ -1,74 +1,129 @@
-# Thumb Flow
+<p align="center">
+  <img src="https://thumb-flow.vercel.app/media/hero.gif" width="100%" alt="Thumb Flow. Hold, speak, release: spoken words with a self-correction become the clean sentence 'Let's meet at 4pm.'">
+</p>
 
-Wispr Flow-style voice dictation for Windows, running on your own machine with your own (free) API key.
+<h3 align="center">Hold two keys, say it, let go. Clean text lands in whatever app you were typing in.</h3>
 
-**Hold `Ctrl + Win` anywhere → speak → release → clean text is pasted into whatever app has focus.**
+<p align="center">
+  Free and open source (MIT) voice dictation that runs on your own Groq API key. No Thumb Flow account, no subscription.
+</p>
 
-A status bubble appears at the bottom-center of the screen while you talk (live waveform), then shows
-transcribing / pasted states — same interaction model as Wispr Flow.
+<p align="center">
+  <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-6D5EF2?style=for-the-badge" alt="Download for Windows"></a>
+  &nbsp;
+  <a href="https://thumb-flow.vercel.app"><img src="https://img.shields.io/badge/VISIT_THE_WEBSITE-3A3550?style=for-the-badge" alt="Visit the website"></a>
+</p>
+
+<br>
+
+## The whole loop
+
+<img src="https://thumb-flow.vercel.app/media/demo.gif" width="100%" alt="Illustration: Ctrl and Win are held, the pill opens with a red dot and live white bars, the keys are released, the pill shows transcribing then pasted, and clean text appears in a text editor.">
+
+<p align="center"><sub>An illustration of the app, with the pill shown larger than life.</sub></p>
 
 ## How it works
 
-Same two-stage pipeline Wispr Flow uses in their cloud:
+**1. Hold `Ctrl` + `Win`** in any app. The small pill at the bottom center of your screen opens, shows a red dot and live bars, and the microphone switches on. Prefer the mouse? Click the pill to start and click it again to stop.
 
-1. **Transcription** — audio is sent to Groq's free API running `whisper-large-v3-turbo`
-   (the same model class Wispr Flow builds on). If you're offline, it automatically falls
-   back to a local whisper.cpp model.
-2. **AI cleanup** — a fast LLM (also free on Groq) applies your mid-sentence corrections
-   ("...at 3:30, actually scratch that, 4pm" → "at 4pm"), removes filler words, fixes
-   punctuation, applies your chosen tone, and expands your snippets.
+**2. Speak the way you normally do.** Stumble, say "um", change your mind halfway. A single dictation can run for up to five minutes.
+
+**3. Release.** The microphone closes, your words are transcribed and cleaned, and the text is pasted where your cursor is. Your previous clipboard is put back afterwards.
+
+### What the cleanup does, and what it leaves alone
+
+<img src="https://thumb-flow.vercel.app/media/cleanup.gif" width="100%" alt="The words um and uh are struck out, then '3:30, scratch that' is struck out, leaving 'Let's meet at 4pm, and I'll bring the deck.'">
+
+The cleanup pass removes filler sounds, applies corrections you speak ("scratch that", "no wait", "sorry, I meant"), fixes punctuation and capitals, and expands your snippets. It is instructed never to summarize, reword, reorder, or answer what you dictate. If its output drifts too far from what you actually said, it is thrown away and you get your own words with only basic cleanup.
+
+### Under the hood
+
+<img src="https://thumb-flow.vercel.app/media/pipeline.gif" width="100%" alt="Pipeline: microphone, then Whisper large-v3 on Groq, then LLM cleanup on Groq, then paste. If Groq transcription fails, an optional on-device path runs whisper.cpp and basic cleanup instead.">
+
+## Quick start
+
+**1. Install.** Download `Thumb-Flow-Setup.exe` from the [latest release](https://github.com/sayeemkabir/thumb-flow/releases/latest) and run it. The installer is not code-signed, so Windows SmartScreen may warn you: choose **More info**, then **Run anyway**. If you would rather not trust an unsigned binary, [build it from source](#build-from-source).
+
+**2. Get a free Groq API key.** Sign in at [console.groq.com/keys](https://console.groq.com/keys), choose **Create API Key**, and copy it (it starts with `gsk_`). The free tier needs no credit card.
+
+**3. Paste it in.** Thumb Flow opens its settings on first launch. Paste the key, press **Test key**, then **Save**. Click into any text field, hold `Ctrl` + `Win`, and talk.
 
 ## Features
 
-- Hold-to-talk global hotkey (`Ctrl + Win`), works over any app
-- Bottom-center overlay bubble with live waveform
-- Self-correction handling ("no wait", "scratch that", "sorry I meant")
-- Filler-word removal (um, uh, ...)
-- **Snippets**: say "intro myself" → your saved intro text (with links) is inserted
-- **Dictionary**: custom names/words fed to the speech model as vocabulary hints
-- **History**: every dictation saved locally, click to copy
-- **Tones**: formal / casual / very casual
-- Offline fallback (whisper.cpp) when there's no internet
-- Everything stored locally; audio goes only to Groq (or nowhere, in offline mode)
+| Feature | What you get |
+|---|---|
+| **Push to talk, anywhere** | A global hotkey, or a click on the pill. |
+| **Self-corrections** | Change your mind mid-sentence and only the final version is typed. |
+| **Snippets** | Say a trigger phrase such as "intro myself" and your saved text is inserted. |
+| **Writing tone** | Formal, casual or very casual. Changes punctuation and capitals, not words. |
+| **Languages** | Auto-detect, or pick one of 18 in Settings. |
+| **Offline fallback** | Optional one-click install (about 600 MB, Windows) that transcribes on your PC when Groq cannot. |
+| **Dashboard** | Words today and all time, estimated typing time saved, a 7-day chart and your Groq usage. |
+| **History** | Your last 500 dictations, stored on your computer. Click one to copy it. |
+| **Microphone picker** | Choose a mic, test its level, and get notified when a new one is plugged in. |
+| **Stays out of the way** | Lives in the tray, fades out under fullscreen video and games, can start with Windows. |
 
-## Bring your own key (BYOK)
+<!-- PRIVACY:START -->
+## Privacy
 
-Thumb Flow ships with **no key inside**. Every user — you or a teammate you share the
-installer with — must create their own free Groq API key at https://console.groq.com/keys
-(no credit card) and paste it into **Settings → Your Groq API key → Save**.
-Until a key is added, dictation is locked: the bubble says "Add your Groq API key"
-and the dashboard opens with setup instructions. The key never leaves the user's computer.
+**The developer receives nothing.** Thumb Flow has no analytics, no telemetry, no accounts and no server of its own.
 
-## Install (recommended)
+What leaves your computer, and where it goes:
 
-Share or run `dist/Thumb Flow Setup 1.0.0.exe` — a normal per-user Windows installer.
-After installing, **Thumb Flow appears in the Start menu search** like any other app,
-with a desktop shortcut too. In Settings you can enable "Launch when Windows starts".
+| Data | Sent to | When |
+|---|---|---|
+| Your recording | Groq, using your key | After each dictation, to be transcribed. |
+| The transcript, plus your saved snippets | Groq, using your key | For the AI cleanup step. Turn "AI cleanup" off to skip it. |
+| Your API key | Groq | To authenticate those requests. |
+| A download request | GitHub and Hugging Face | Only if you install the offline model. |
 
-To rebuild the installer after code changes: `npm run dist`.
+Groq handles that data under [its own terms and privacy policy](https://groq.com/privacy-policy/).
 
-## Dashboard
+What stays on your computer, in `%APPDATA%\Thumb Flow`: your settings and API key, dictation history, usage counts and a small diagnostic log. These are ordinary unencrypted files, and uninstalling the app leaves them in place. Delete the folder to remove everything.
 
-The main window (tray icon → Dashboard & Settings, or launch Thumb Flow again from Start)
-shows, per user key: words and dictations today / all time, estimated typing time saved,
-today's usage against the Groq free-tier limits (2,000 transcriptions and 480 audio
-minutes per day) with live remaining-quota numbers reported by Groq itself, a 7-day
-words chart, and recent transcriptions.
+The microphone is opened only while you are dictating, or for a few seconds when you press **Test mic**.
+<!-- PRIVACY:END -->
 
-## Run from source (dev)
+## Platforms
 
-1. `npm install`
-2. `npm start` — paste your Groq key in Settings, Save
-3. Optional offline fallback (~600 MB): `npm run setup-local`, or use the
-   "Install offline model" button in Settings (works in the installed app too)
+| Platform | Status | Hotkey | Notes |
+|---|---|---|---|
+| Windows 10 and 11 | **Supported** | `Ctrl` + `Win` | The primary, tested platform. |
+| macOS | Experimental | `Cmd` + `Control` | Not yet verified on real hardware. Unsigned. Needs microphone and accessibility permissions. No offline fallback. |
+| Linux | Experimental | `Ctrl` + `Super` | Not yet verified on real hardware. Expects an X11 session and `xdotool` (or `wtype`). No offline fallback. |
 
-Then focus any text field, hold `Ctrl + Win`, talk, release.
+## Build from source
 
-## Notes
+Needs [Node.js](https://nodejs.org) 20 or newer.
 
-- The tray icon (purple mic) has Settings and Quit.
-- Short taps (<0.25s of audio) are ignored so accidental hotkey presses don't fire.
-- Your clipboard is preserved: text is pasted via a clipboard swap and your previous
-  clipboard content is restored ~1.5s later.
-- Offline mode on this machine (i5-8250U) takes a few seconds per utterance with the
-  `small` model and skips the LLM cleanup (basic filler removal only).
+```bash
+git clone https://github.com/sayeemkabir/thumb-flow.git
+cd thumb-flow
+npm install
+npm start               # run the app
+npm run dist            # build the Windows installer into dist/
+npm run dist:mac        # on macOS
+npm run dist:linux      # on Linux
+```
+
+The animations in this README are generated from code. With `ffmpeg` installed, `node scripts/media/build.mjs` renders them again.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "Add your Groq API key to start dictating" | Paste your key in Settings and press **Save**. |
+| "No audio from mic" | Pick the right microphone in Settings and use **Test mic**. Check that Windows allows apps to use the microphone. |
+| "pasted (no AI cleanup)" | The cleanup request failed, often a rate limit. You still got your words. |
+| A rate limit message | Groq's free tier has per-minute and daily limits. See [your limits](https://console.groq.com/settings/limits), or install the offline fallback. |
+| Nothing is pasted into one particular app | Windows blocks pasting into apps running as administrator. Your text is still in **History**. Some terminals also use a different paste shortcut than `Ctrl` + `V`. |
+| The pill is not visible | It sits at the bottom center of the primary display and hides during fullscreen apps. If it is still missing, quit from the tray icon and launch Thumb Flow again. |
+| A very short press does nothing | Recordings under a quarter of a second are ignored on purpose. |
+
+Still stuck? [Open an issue](https://github.com/sayeemkabir/thumb-flow/issues). Remove anything private before attaching a log.
+
+## License
+
+MIT. Copyright (c) 2026 Rezwan Kabir.
+
+<p align="center"><a href="https://thumb-flow.vercel.app">Website</a> &nbsp;·&nbsp; <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest">Download</a></p>

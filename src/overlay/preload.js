@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('thumbflow', {
   onMessage: (cb) => ipcRenderer.on('kf', (_e, msg) => cb(msg)),
   sendAudio: (arrayBuffer) => ipcRenderer.send('audio-captured', new Uint8Array(arrayBuffer)),
   audioError: (message) => ipcRenderer.send('audio-error', message),
+  pong: () => ipcRenderer.send('overlay-pong'),
   toggleRecord: () => ipcRenderer.send('toggle-record'),
   micAdded: (labels) => ipcRenderer.send('mic-added', labels),
   setMouseIgnore: (ignore) => ipcRenderer.send('set-mouse-ignore', ignore),

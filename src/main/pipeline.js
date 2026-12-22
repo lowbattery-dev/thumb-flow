@@ -17,7 +17,7 @@ function describeGroqError(err) {
     return { kind: 'auth', short: 'API key invalid', detail: 'Your Groq API key was rejected. Open Settings (tray icon) and check it.' };
   }
   if (err.status === 429) {
-    return { kind: 'ratelimit', short: 'Groq rate limit hit', detail: 'You reached the free-tier limit. It resets daily; the offline model takes over if installed.' };
+    return { kind: 'ratelimit', short: 'Groq rate limit hit', detail: 'You reached your Groq free-tier limit. Capacity comes back gradually through the day; the offline model takes over if installed.' };
   }
   if (err.status >= 400 && err.status < 500) {
     // Groq rejected the request itself (e.g. bad language code) — surface its real message
@@ -133,13 +133,13 @@ async function run(wavBuffer, notify, opts = {}) {
     } else if (groqIssue) {
       message = localReady
         ? `${groqIssue.short} — offline model also failed`
-        : `${groqIssue.short} — no offline model (npm run setup-local)`;
+        : groqIssue.short;
       if (!localReady) {
         desktopNotify('no-fallback-' + groqIssue.kind, `Thumb Flow: ${groqIssue.short}`,
-          groqIssue.detail + ' No offline model installed — run "npm run setup-local" in the project folder to dictate without Groq.');
+          groqIssue.detail + (process.platform === 'win32' ? ' To dictate without Groq, install the offline model in Settings.' : ''));
       }
     } else {
-      message = 'Transcription failed — check the offline model install';
+      message = 'Transcription failed, please try again';
     }
     notify({ state: 'error', message });
     return null;
@@ -149,9 +149,14 @@ async function run(wavBuffer, notify, opts = {}) {
 
   if (llmError) {
     console.error('[thumbflow] LLM cleanup failed:', llmError.message);
+    debugLog('cleanup error:', llmError.message.slice(0, 300));
     if (llmError.status === 429) {
-      desktopNotify('llm-ratelimit', 'Thumb Flow: cleanup model rate limit hit',
-        'Transcription still works, but AI cleanup (corrections, snippets) is paused until the Groq limit resets. Tip: switch llmModel to llama-3.1-8b-instant in Settings for a much higher limit.');
+      desktopNotify('llm-ratelimit', 'Thumb Flow: cleanup limit reached',
+        'Transcription still works, but AI cleanup is paused until your Groq limit recovers.');
+    } else if (llmError.status >= 400 && llmError.status < 500) {
+      // not a blip: cleanup will keep failing, so say it out loud
+      desktopNotify('llm-broken', 'Thumb Flow: AI cleanup is not working',
+        'Your words are still transcribed, but fillers and corrections are not being cleaned up. Check for a Thumb Flow update.');
     }
   }
 
@@ -161,6 +166,7 @@ async function run(wavBuffer, notify, opts = {}) {
       notify({ state: 'done', note: '(selftest)' });
       return finalText;
     }
+    if (opts.beforePaste) await opts.beforePaste();
     const pasted = await paste.pasteText(finalText);
     store.addHistory({ raw, text: finalText, engine });
     store.recordUsage({
