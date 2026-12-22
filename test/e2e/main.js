@@ -4,7 +4,10 @@
 // Uses a fake microphone, a fake Groq and a throwaway data folder, and never
 // pastes. It does open windows, go fullscreen and install global hooks, so it runs
 // in CI (.github/workflows/build.yml), not on a desktop someone is using.
-if (!process.env.CI && !process.env.THUMBFLOW_E2E_HERE) {
+// HIDDEN keeps every window invisible and installs no hooks, so it disturbs nobody;
+// it covers everything except what Windows itself does with a visible window.
+const HIDDEN = Boolean(process.env.THUMBFLOW_E2E_HIDDEN);
+if (!process.env.CI && !process.env.THUMBFLOW_E2E_HERE && !HIDDEN) {
   console.log('Refusing to run on a desktop in use. Set THUMBFLOW_E2E_HERE=1 to run it anyway.');
   process.exit(2);
 }
@@ -17,6 +20,14 @@ const { promisify } = require('util');
 const Module = require('module');
 
 const GROUP = process.argv[process.argv.length - 1];
+if (HIDDEN) {
+  if (GROUP === 'windows' || GROUP === 'keys') { console.log('needs a visible desktop'); process.exit(2); }
+  const P = BrowserWindow.prototype;
+  for (const m of ['show', 'showInactive', 'focus', 'moveTop', 'setAlwaysOnTop', 'setIgnoreMouseEvents', 'setVisibleOnAllWorkspaces']) P[m] = () => {};
+  P.isVisible = () => true;
+}
+// never raise Electron's error dialog
+process.on('uncaughtException', (e) => { console.log('FAIL  crashed:', e.stack); process.exit(1); });
 const ROUNDS = Number(process.env.ROUNDS || 60);
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'thumbflow-e2e-'));
 process.env.THUMBFLOW_DATA_DIR = data;
@@ -61,7 +72,12 @@ if (GROUP !== 'windows') require(path.join(src, 'fullscreen.js')).start = () => 
 
 // no second tray icon next to the user's own Thumb Flow
 const electron = require('electron');
-class NoTray { setToolTip() {} setContextMenu() {} on() {} }
+const trayOn = {};
+class NoTray {
+  setToolTip() {} setContextMenu() {}
+  on(name, fn) { trayOn[name] = fn; }
+  getBounds() { return { x: 1500, y: 1050, width: 24, height: 24 }; }
+}
 const load = Module._load;
 Module._load = function (name, ...rest) {
   return name === 'electron' ? new Proxy(electron, { get: (t, k) => (k === 'Tray' ? NoTray : t[k]) }) : load.call(this, name, ...rest);
@@ -273,6 +289,26 @@ app.whenReady().then(async () => {
       await promisify(execFile)('xdotool', ['click', '1']);
       await until('paste', () => pasted.length > from);
     });
+  }
+  if (GROUP === 'tray') {
+    const find = (f) => BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes(f));
+    await check('tray menu opens, fits its content, and opens Settings', async () => {
+      for (let i = 0; i < 5; i++) {
+        trayOn['right-click']();
+        const w = await until('menu', () => find('tray.html'));
+        const run = (c) => w.webContents.executeJavaScript(c);
+        await until('filled', () => run('document.getElementById("version").textContent.length > 1'));
+        const need = await run('document.getElementById("panel").offsetHeight + 24');
+        await until('sized', () => Math.abs(w.getBounds().height - need) <= 1);
+        run('document.querySelector("[data-do=settings]").click(); 0').catch(() => {});
+        await until('menu closed', () => !find('tray.html'));
+        const s = await until('settings', () => find('settings.html'));
+        await until('settings tab', () => s.webContents.executeJavaScript('document.getElementById("tab-general").classList.contains("active")'));
+        s.destroy();
+        await sleep(300);
+      }
+    });
+    await check('still dictates afterwards', healthy);
   }
   if (GROUP === 'network') {
   await check('mic that delivers nothing says so', async () => {
