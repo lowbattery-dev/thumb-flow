@@ -83,6 +83,7 @@ function reset() {
 }
 
 function restart(reason) {
+  if (!started) return; // e.g. macOS permission not granted yet
   debugLog('hotkey hook restart:', reason);
   reset();
   stop();

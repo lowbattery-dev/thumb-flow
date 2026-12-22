@@ -71,10 +71,10 @@ async function testKey(apiKey) {
       headers: { Authorization: `Bearer ${apiKey}` }
     }, 10000);
     if (res.ok) return { ok: true };
-    if (res.status === 401 || res.status === 403) return { ok: false, reason: 'Key rejected by Groq — check for typos or create a new key' };
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: 'Key rejected by Groq. Check for typos or create a new key' };
     return { ok: false, reason: `Groq responded with HTTP ${res.status}` };
   } catch {
-    return { ok: false, reason: 'Could not reach Groq — are you online?' };
+    return { ok: false, reason: 'Could not reach Groq. Are you online?' };
   }
 }
 

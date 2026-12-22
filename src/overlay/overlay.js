@@ -212,7 +212,7 @@ function stopCapture() {
     // held long enough to speak, but the device delivered nothing: say so
     // instead of silently dropping the dictation
     setState('error');
-    label.textContent = 'no audio from mic — check Settings';
+    label.textContent = 'no audio from mic, check Settings';
     backToIdle(3500);
     return;
   }
@@ -229,7 +229,7 @@ function stopCapture() {
   if (rms < 0.0005 && peak < 0.003) {
     // dead signal: the device recorded pure digital zero — wrong mic selected
     setState('error');
-    label.textContent = 'no audio from mic — check Settings';
+    label.textContent = 'no audio from mic, check Settings';
     backToIdle(3500);
     return;
   }

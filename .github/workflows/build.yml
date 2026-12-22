@@ -10,14 +10,19 @@ on:
     tags: ['v*']
 
 jobs:
-  # Drives the real app on a real Windows desktop: crashes it, hides it, sleeps it.
+  # Drives the real app on real desktops: crashes it, hides it, sleeps it.
   # One job per group, so they run at the same time.
   test:
     strategy:
       fail-fast: false
       matrix:
-        group: [load-1, load-2, overlap, sleep, crash, windows, network]
-    runs-on: windows-latest
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        group: [load-1, overlap, sleep, crash, network]
+        include:
+          - { os: windows-latest, group: load-2 }
+          - { os: windows-latest, group: windows }
+          - { os: ubuntu-latest, group: keys } # real key presses and a real paste
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +32,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: node test/e2e/run.js ${{ matrix.group }}
+      - if: runner.os != 'Linux'
+        run: node test/e2e/run.js ${{ matrix.group }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb openbox xdotool
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c "openbox & sleep 1; node test/e2e/run.js ${{ matrix.group }}"
 
   build:
     strategy:
@@ -37,7 +47,7 @@ jobs:
           - os: windows-latest
             args: --win nsis
           - os: macos-latest
-            args: --mac
+            args: --mac dmg
           - os: ubuntu-latest
             args: --linux
     runs-on: ${{ matrix.os }}
@@ -75,9 +85,19 @@ jobs:
 
       - name: Build installers
         run: npx electron-builder ${{ matrix.args }} --publish never
-        env:
-          # no Apple certificate — produce an unsigned mac build
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      # The packaged app, not just the source: is it signed well enough to start?
+      - name: Check the packaged Mac app starts
+        if: runner.os == 'macOS'
+        run: |
+          app=$(ls -d dist/mac*/Thumb\ Flow.app | grep arm64)
+          codesign --verify --deep --strict "$app"
+          code=0; "$app/Contents/MacOS/Thumb Flow" --selftest test/fixtures/tone.wav || code=$?
+          test "$code" -le 1
+
+      - name: Check the Linux install script
+        if: runner.os == 'Linux'
+        run: ./scripts/install-linux.sh && dpkg -s thumbflow | grep -i status
 
       - uses: actions/upload-artifact@v4
         with:
@@ -85,7 +105,20 @@ jobs:
           path: |
             dist/*.exe
             dist/*.dmg
-            dist/*.zip
             dist/*.AppImage
             dist/*.deb
           if-no-files-found: error
+
+  # A version tag publishes the downloads, only if every test and build passed.
+  release:
+    needs: [test, build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* -R "$GITHUB_REPOSITORY" --title "Thumb Flow ${GITHUB_REF_NAME#v}" --generate-notes

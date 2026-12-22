@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Thumb Flow menu</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; }
+  body { font: 13.5px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #F1EFF8; }
+  #panel {
+    margin: 12px; border-radius: 14px; padding: 6px; background: #17151D;
+    border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  header { display: flex; align-items: center; gap: 11px; padding: 11px 11px 13px; }
+  .mark { width: 34px; height: 34px; border-radius: 10px; background: #6D5EF2; flex: none;
+    display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .mark i { width: 3px; border-radius: 2px; background: #fff; }
+  .name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .status { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: #A9A5B8; }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; }
+  .status.off::before { background: #F59E0B; }
+  .rule { height: 1px; margin: 0 6px 6px; background: rgba(255,255,255,0.07); }
+  button {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 11px;
+    border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; outline: none;
+  }
+  button:focus { background: rgba(109,94,242,0.24); }
+  button span { font-size: 12px; color: #A9A5B8; }
+  footer { display: flex; justify-content: space-between; padding: 9px 11px 6px; margin-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; color: #8E8A9E; }
+</style>
+</head>
+<body>
+<div id="panel" role="menu">
+  <header>
+    <div class="mark" aria-hidden="true"><i style="height:9px"></i><i style="height:17px"></i><i style="height:11px"></i></div>
+    <div><div class="name">Thumb Flow</div><div class="status" id="status">Ready</div></div>
+  </header>
+  <div class="rule"></div>
+  <button role="menuitem" data-do="dashboard">Open dashboard <span id="words"></span></button>
+  <button role="menuitem" data-do="settings">Settings</button>
+  <button role="menuitem" data-do="key" id="key">Get a free Groq key</button>
+  <button role="menuitem" data-do="website">Visit website</button>
+  <button role="menuitem" data-do="quit">Quit</button>
+  <footer><span>Made by Rezwan Kabir</span><span id="version"></span></footer>
+</div>
+<script src="tray.js"></script>
+</body>
+</html>

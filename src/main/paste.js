@@ -1,6 +1,6 @@
 // Injects final text into whatever app has focus: clipboard swap + paste keystroke.
 // Per-OS: Windows uses a persistent PowerShell helper (avoids ~500ms spawn latency),
-// macOS sends Cmd+V via AppleScript, Linux tries xdotool (X11) then wtype (Wayland).
+// macOS sends Cmd+V via AppleScript, Linux uses xdotool on X11 and wtype on Wayland.
 const { clipboard } = require('electron');
 const { spawn, execFile } = require('child_process');
 
@@ -41,12 +41,16 @@ function sendPasteKeystroke() {
     });
   }
   if (PLATFORM === 'linux') {
-    return new Promise((resolve) => {
-      execFile('xdotool', ['key', '--clearmodifiers', 'ctrl+v'], { timeout: 5000 }, (err) => {
-        if (!err) return resolve(true);
-        // Wayland fallback
-        execFile('wtype', ['-M', 'ctrl', 'v', '-m', 'ctrl'], { timeout: 5000 }, (err2) => resolve(!err2));
+    // Under Wayland xdotool reports success but native windows never see the key,
+    // so it must not be trusted there: a false "pasted" would also restore the old
+    // clipboard and lose the dictated text.
+    if (process.env.XDG_SESSION_TYPE === 'wayland') {
+      return new Promise((resolve) => {
+        execFile('wtype', ['-M', 'ctrl', 'v', '-m', 'ctrl'], { timeout: 5000 }, (err) => resolve(!err));
       });
+    }
+    return new Promise((resolve) => {
+      execFile('xdotool', ['key', '--clearmodifiers', 'ctrl+v'], { timeout: 5000 }, (err) => resolve(!err));
     });
   }
   return new Promise((resolve) => {

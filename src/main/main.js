@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, session, Notification, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, Notification, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -31,14 +31,20 @@ const downloadLocal = require('./download-local');
 const groq = require('./groq');
 const fullscreen = require('./fullscreen');
 const overlay = require('./overlay-window');
+const tray = require('./tray');
+const permissions = require('./permissions');
 const { debugLog } = require('./log');
 
 // Windows tells Chromium a window is covered while the screen is locked or
 // asleep, and Chromium may then never resume drawing the pill afterwards.
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+if (process.platform === 'linux') {
+  // X11 (or XWayland): Wayland lets no app place its own window or keep it on top
+  app.commandLine.appendSwitch('ozone-platform', 'x11');
+  app.commandLine.appendSwitch('enable-transparent-visuals');
+}
 
 let settingsWin = null;
-let tray = null;
 let recording = false;
 
 // same physical chord everywhere — the label just speaks each platform's language
@@ -63,8 +69,9 @@ if (selftestIdx === -1) {
   }
 }
 
-function openSettings() {
+function openSettings(tab) {
   if (settingsWin && !settingsWin.isDestroyed()) {
+    if (typeof tab === 'string') settingsWin.webContents.send('kf', { tab });
     if (settingsWin.isMinimized()) settingsWin.restore();
     settingsWin.focus();
     return;
@@ -79,23 +86,8 @@ function openSettings() {
       preload: path.join(__dirname, '..', 'overlay', 'preload.js')
     }
   });
-  settingsWin.loadFile(path.join(__dirname, '..', 'settings', 'settings.html'));
-}
-
-function createTray() {
-  const icon = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'assets', 'icon.png'));
-  tray = new Tray(icon.resize({ width: 16, height: 16 }));
-  tray.setToolTip(`Thumb Flow — hold ${HOTKEY_LABEL} or click the pill to dictate`);
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `Thumb Flow v${app.getVersion()}`, enabled: false },
-    { label: 'Developed by Rezwan Kabir', enabled: false },
-    { type: 'separator' },
-    { label: 'Dashboard & Settings', click: openSettings },
-    { label: 'Get a free Groq API key', click: () => shell.openExternal('https://console.groq.com/keys') },
-    { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() }
-  ]));
-  tray.on('double-click', openSettings);
+  settingsWin.loadFile(path.join(__dirname, '..', 'settings', 'settings.html'),
+    typeof tab === 'string' ? { hash: tab } : undefined);
 }
 
 function applyLoginItem() {
@@ -159,7 +151,7 @@ function stopRecording() {
 
 function notifyOverlay(msg) {
   overlay.send(msg);
-  if (msg.action === 'open-settings') openSettings();
+  if (msg.action === 'open-settings') openSettings('general');
 }
 
 // Pasting while Ctrl+Win are held for the next dictation would send
@@ -238,11 +230,17 @@ app.whenReady().then(async () => {
     // the window holding the microphone is gone, and the recording with it
     onLost: () => { recording = false; clearTimeout(recordingWatchdog); }
   });
-  createTray();
+  tray.start({ open: openSettings, hotkeyLabel: HOTKEY_LABEL });
   applyLoginItem();
   paste.warmUp();
-  hotkey.start({ onPress: startRecording, onRelease: stopRecording });
+  permissions.whenAccessible(() => hotkey.start({ onPress: startRecording, onRelease: stopRecording }));
   watchPower();
+  if (process.env.XDG_SESSION_TYPE === 'wayland' && Notification.isSupported()) {
+    new Notification({
+      title: 'Thumb Flow on Wayland',
+      body: 'Wayland blocks global hotkeys. Click the bar at the bottom of the screen to dictate, or log in with an X11 session.'
+    }).show();
+  }
 
   // While a fullscreen app runs (video, stream, game, presentation) the pill
   // fades itself out via CSS in the renderer — the WINDOW never hides, so when
@@ -284,7 +282,7 @@ ipcMain.on('mic-added', (_e, labels) => {
     title: 'New microphone detected',
     body: `${labels.join(', ')} is now available. Click to open Settings and switch to it.`
   });
-  n.on('click', openSettings);
+  n.on('click', () => openSettings('general'));
   n.show();
 });
 

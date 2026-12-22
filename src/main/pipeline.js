@@ -11,7 +11,7 @@ const { debugLog } = require('./log');
 
 function describeGroqError(err) {
   if (err.name === 'AbortError' || /abort/i.test(err.message)) {
-    return { kind: 'timeout', short: 'upload timed out', detail: 'The recording took too long to upload — slow connection or very long dictation.' };
+    return { kind: 'timeout', short: 'upload timed out', detail: 'The recording took too long to upload: slow connection or very long dictation.' };
   }
   if (err.status === 401 || err.status === 403) {
     return { kind: 'auth', short: 'API key invalid', detail: 'Your Groq API key was rejected. Open Settings (tray icon) and check it.' };
@@ -23,7 +23,7 @@ function describeGroqError(err) {
     // Groq rejected the request itself (e.g. bad language code) — surface its real message
     const m = /"message"\s*:\s*"([^"]{1,140})/.exec(err.message);
     const apiMsg = m ? m[1].split('\\n')[0] : `Groq rejected the request (HTTP ${err.status})`;
-    return { kind: 'badrequest', short: apiMsg, detail: apiMsg + ' — check Settings.' };
+    return { kind: 'badrequest', short: apiMsg, detail: apiMsg + '. Check Settings.' };
   }
   if (err.status >= 500) {
     return { kind: 'outage', short: 'Groq is down', detail: 'Groq service error. Offline model takes over if installed.' };
@@ -66,7 +66,7 @@ async function run(wavBuffer, notify, opts = {}) {
   debugLog('dictation start', `bytes=${wavBuffer.length}`, `rms=${rms.toFixed(5)}`, `peak=${peak.toFixed(4)}`);
   if (rms < 0.0005 && peak < 0.003) {
     debugLog('gate: dead signal');
-    notify({ state: 'error', message: 'No audio from mic — pick your microphone in Settings' });
+    notify({ state: 'error', message: 'No audio from mic. Pick yours in Settings' });
     return null;
   }
   if (rms < 0.0015 && peak < 0.015) {
@@ -132,7 +132,7 @@ async function run(wavBuffer, notify, opts = {}) {
       return null;
     } else if (groqIssue) {
       message = localReady
-        ? `${groqIssue.short} — offline model also failed`
+        ? `${groqIssue.short}, offline model also failed`
         : groqIssue.short;
       if (!localReady) {
         desktopNotify('no-fallback-' + groqIssue.kind, `Thumb Flow: ${groqIssue.short}`,
@@ -175,11 +175,11 @@ async function run(wavBuffer, notify, opts = {}) {
       engine
     });
     if (!pasted) {
-      notify({ state: 'error', message: 'Paste failed — text is on your clipboard, press Ctrl+V' });
+      notify({ state: 'error', message: `Copied. Press ${process.platform === 'darwin' ? 'Cmd' : 'Ctrl'}+V to paste` });
       return finalText;
     }
     let note = '';
-    if (engine === 'local') note = groqIssue ? `(offline — ${groqIssue.short})` : '(offline)';
+    if (engine === 'local') note = groqIssue ? `(offline: ${groqIssue.short})` : '(offline)';
     else if (settings.cleanupEnabled && !usedLLM) note = '(no AI cleanup)';
     notify({ state: 'done', note });
   } else {

@@ -139,6 +139,23 @@ function check() {
   win.webContents.send('kf', { state: 'ping' });
 }
 
+// Linux cannot forward mouse moves through a click-through window, so the page
+// never learns that the cursor reached the pill. Watch the cursor from here.
+function watchCursor() {
+  let over = false;
+  timers.push(setInterval(() => {
+    if (!alive(win)) { over = false; return; }
+    const b = win.getBounds();
+    const p = screen.getCursorScreenPoint();
+    const w = hooks.isBusy() ? 280 : 64;
+    const h = hooks.isBusy() ? 44 : 22;
+    const bottom = b.y + b.height - 50;
+    const now = Math.abs(p.x - (b.x + b.width / 2)) <= w / 2 && p.y <= bottom && p.y >= bottom - h
+      && !hooks.isFullscreen();
+    if (now !== over) { over = now; win.setIgnoreMouseEvents(!now); }
+  }, 100));
+}
+
 function onDisplayChange() {
   // Windows keeps shuffling windows for a moment after a display change
   for (const ms of [0, 1000, 2500]) setTimeout(assertVisible, ms);
@@ -148,6 +165,7 @@ function start(h) {
   hooks = { ...hooks, ...h };
   build();
   timers.push(setInterval(check, CHECK_MS));
+  if (process.platform === 'linux') watchCursor();
   screen.on('display-metrics-changed', onDisplayChange);
   screen.on('display-added', onDisplayChange);
   screen.on('display-removed', onDisplayChange);
@@ -172,6 +190,7 @@ module.exports = {
   isReady: () => alive(win),
   setLocked: (v) => { locked = v; missed = 0; },
   setMouseIgnore: (wc, ignore) => {
+    if (process.platform === 'linux') return; // watchCursor() decides there
     if (alive(win) && wc === win.webContents) win.setIgnoreMouseEvents(ignore, { forward: true });
   },
   window: () => win

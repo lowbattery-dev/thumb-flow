@@ -101,7 +101,7 @@
 
 <div id="keyBanner">
   <b>Bring your own key to start dictating.</b>
-  <div class="hint">Thumb Flow runs on your personal Groq API key — free, no credit card.
+  <div class="hint">Thumb Flow runs on your personal Groq API key. It is free, with no credit card.
     Create one at <a class="link" data-url="https://console.groq.com/keys">console.groq.com/keys</a>,
     then paste it in the <a class="link" id="bannerToSettings">Settings tab</a> and press Save.
     Dictation stays locked until a key is added.</div>
@@ -163,7 +163,7 @@
     <div class="meter" style="max-width:320px; margin-top:8px">
       <div class="bar"><div class="fill" id="micLevel" style="width:0%"></div></div>
     </div>
-    <div class="hint">Selection saves instantly. Click Test mic and speak — the bar should move; the test
+    <div class="hint">Selection saves instantly. Click Test mic and speak: the bar should move. The test
       releases the microphone after 10 seconds. Outside dictation and this test, the mic is never on.</div>
 
     <label class="field">Writing tone</label>
@@ -202,9 +202,9 @@
     </div>
     <div class="row">
       <input type="checkbox" id="launchAtStartup" />
-      <label for="launchAtStartup">Launch Thumb Flow when Windows starts</label>
+      <label for="launchAtStartup">Launch Thumb Flow when the computer starts</label>
     </div>
-    <div class="row">
+    <div class="row" id="offlineRow">
       <input type="checkbox" id="localFallbackEnabled" />
       <label for="localFallbackEnabled">Use offline model when Groq is unreachable</label>
       <span id="localPill" class="pill no">not installed</span>

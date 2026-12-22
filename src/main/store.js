@@ -114,5 +114,5 @@ function saveLimits(kind, headers) {
 module.exports = {
   getSettings, saveSettings, hasApiKey,
   getHistory, addHistory, clearHistory,
-  getUsage, recordUsage, saveLimits
+  getUsage, recordUsage, saveLimits, dayKey
 };

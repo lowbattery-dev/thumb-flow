@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thumb Flow: stop typing, start talking</title>
-<meta name="description" content="Hold a key, speak, and clean text lands in any app. Free voice dictation for Windows, on your own Groq key.">
+<meta name="description" content="Hold a key, speak, and clean text lands in any app. Free voice dictation for Windows, Mac and Linux, on your own Groq key.">
 <link rel="canonical" href="https://thumb-flow.vercel.app/">
 <link rel="icon" type="image/png" href="media/icon.png">
 <meta property="og:type" content="website">
@@ -106,16 +106,22 @@
         </span>
       </h1>
       <span data-hero-caption="1" style="opacity: 0; transform: translateY(6px); transition: opacity 300ms ease, transform 300ms ease; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.58);">Typing is hard. You've been doing it the hard way.</span>
-      <p style="margin: 0; max-width: 600px; font-size: 17.5px; line-height: 1.6; color: rgba(255,255,255,0.62); text-wrap: pretty;">Hold the hotkey, speak naturally — mistakes, umms and all — release, and clean, ready-to-send text is typed right where your cursor is.</p>
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6px;">
-        <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 999px; background: #6D5EF2; color: #fff; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease;" style-active="transform: scale(0.96); background: #5849E0;">
-          <span style="display: inline-flex; align-items: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg></span>
-          <span>Download for Windows</span>
-        </a>
-        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.5);">Free and open source. <a href="https://github.com/sayeemkabir/thumb-flow" style="color: rgba(255,255,255,0.72); text-decoration: underline; text-underline-offset: 3px;">Source on GitHub</a></span>
+      <p style="margin: 0; max-width: 600px; font-size: 17.5px; line-height: 1.6; color: rgba(255,255,255,0.62); text-wrap: pretty;">Hold the hotkey and speak naturally, umms and all. Let go, and clean, ready-to-send text lands right where your cursor is.</p>
+      <div data-platforms="1" style="width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 6px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 15px 26px; border-radius: 999px; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease; background: #6D5EF2; color: #fff;" style-active="transform: scale(0.96); background: #5849E0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg> Download for Windows</a>
+          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-arm64.dmg" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 15px 26px; border-radius: 999px; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease; border: 1px solid rgba(255,255,255,0.22); color: #fff;" style-active="transform: scale(0.96);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="11" rx="1.6"></rect><path d="M2 19h20"></path></svg> Download for Mac</a>
+        </div>
+        <span style="font-size: 13.5px; color: rgba(255,255,255,0.58);">Mac with an Intel chip? <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-x64.dmg" style="color: rgba(255,255,255,0.8); text-decoration: underline; text-underline-offset: 3px;">Get the Intel version</a></span>
+        <div style="width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); text-align: left;">
+          <span style="flex: none; font-size: 13.5px; font-weight: 500; color: #A79DFB;">Linux</span>
+          <code data-linux-cmd="1" tabindex="0" style="flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; color: rgba(255,255,255,0.86);">git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./scripts/install-linux.sh</code>
+          <button type="button" onClick="{{ copyLinux }}" style="flex: none; padding: 8px 14px; border: 0; border-radius: 9px; background: rgba(255,255,255,0.12); color: #fff; font: 500 13px Poppins, system-ui, sans-serif; cursor: pointer;">Copy</button>
+        </div>
+        <span style="font-size: 13.5px; color: rgba(255,255,255,0.58);">On Linux this builds and installs from source. Needs git and Node.js 20.</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.05em; color: rgba(255,255,255,0.5);">
-        <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">Free — bring your own key</span>
+        <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">Free, bring your own key</span>
         <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">No account</span>
         <span style="padding: 6px 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;">Works in every app</span>
       </div>
@@ -157,7 +163,7 @@
           <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);">
             <span style="width: 9px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.16);"></span>
             <span style="width: 9px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.16);"></span>
-            <span style="margin-left: 8px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.4);">Slack — #design-standup</span>
+            <span style="margin-left: 8px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.4);">Slack, #design-standup</span>
           </div>
           <div style="padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 14px;">
             <div style="display: flex; gap: 10px;">
@@ -180,22 +186,22 @@
         <div style="display: grid; gap: 14px;">
           <div style="display: flex; gap: 12px; align-items: baseline;">
             <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">01</span>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Slack, Teams, Discord — dictate standups and long threads without keyboard fatigue.</p>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Slack, Teams, Discord: dictate standups and long threads without keyboard fatigue.</p>
           </div>
           <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
           <div style="display: flex; gap: 12px; align-items: baseline;">
             <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">02</span>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Terminal, CMD, SSH — describe commands to an AI CLI or dictate commit messages at the prompt.</p>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Terminal, CMD, SSH: describe commands to an AI CLI or dictate commit messages at the prompt.</p>
           </div>
           <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
           <div style="display: flex; gap: 12px; align-items: baseline;">
             <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">03</span>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">ChatGPT, Claude — prompts are faster spoken than typed. Brain-dump long context effortlessly.</p>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">ChatGPT, Claude: prompts are faster spoken than typed. Brain-dump long context effortlessly.</p>
           </div>
           <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
           <div style="display: flex; gap: 12px; align-items: baseline;">
             <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(255,255,255,0.34); flex: none;">04</span>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Notepad, or anywhere — every text field on your machine, including Docs, Word and Notion.</p>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72);">Notepad, or anywhere: every text field on your machine, including Docs, Word and Notion.</p>
           </div>
         </div>
       </div>
@@ -242,7 +248,7 @@
       <div style="padding: 30px 30px 34px;">
         <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: rgba(23,21,31,0.42);">03</span>
         <h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em;">Release</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(23,21,31,0.6);">Within moments, clean text is typed into the focused app — and your clipboard is restored afterwards.</p>
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(23,21,31,0.6);">Within moments, clean text is typed into the focused app, and your clipboard is restored afterwards.</p>
         <div style="margin-top: 24px; height: 128px; border-radius: 14px; background: #fff; border: 1px solid rgba(23,21,31,0.08); padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;">
           <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #17151F; min-height: 42px;"><span data-type="release">Let's meet at 4pm. I'll tell the team.</span><span style="display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; vertical-align: -2px; background: #17151F; animation: tfCaret 1s step-end infinite;"></span></p>
           <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: #E6E0FB; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.05em; color: #17151F;">CLIPBOARD RESTORED</span>
@@ -260,7 +266,7 @@
             <svg viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: -2%; bottom: -6px; width: 104%; height: 12px;"><path d="M2 9 C 40 3, 78 12, 116 6 S 186 2, 218 8" fill="none" stroke="#E6E0FB" stroke-width="7" stroke-linecap="round"></path></svg>
           </span><br>than typing
         </h2>
-        <p style="margin: 22px 0 0; max-width: 420px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Most people type around 45 words a minute and speak around 150. Anything you would normally type, you can now say — and it lands cleaner than your first draft.</p>
+        <p style="margin: 22px 0 0; max-width: 420px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Most people type around 45 words a minute and speak around 150. Anything you would normally type, you can now say, and it lands cleaner than your first draft.</p>
         <div style="margin-top: 26px; display: flex; gap: 22px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(23,21,31,0.5);">
           <span>NO KEYBOARD FATIGUE</span>
           <span>NO WRIST STRAIN</span>
@@ -292,7 +298,7 @@
     <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
       <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(23,21,31,0.5);">Verbatim</span>
       <h2 style="margin: 0; max-width: 900px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(40px, 5.6vw, 76px); line-height: 1.0; letter-spacing: -0.025em; text-wrap: balance;">Your words. <span style="color: #EF4444;">Verbatim.</span></h2>
-      <p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Thumb Flow never summarizes, rephrases or reorders. Repeated sentences stay repeated. Your word order is your word order. Dictate "evaluate this post" and it types "evaluate this post" — it never answers you like a chatbot.</p>
+      <p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.62);">Thumb Flow never summarizes, rephrases or reorders. Repeated sentences stay repeated. Your word order is your word order. Dictate "evaluate this post" and it types "evaluate this post", and it never answers you like a chatbot.</p>
     </div>
 
     <div style="margin-top: 46px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: stretch;">
@@ -375,7 +381,7 @@
           <span style="padding: 11px 14px; border-radius: 10px; background: #F7F5F0; font-size: 14.5px; color: rgba(23,21,31,0.6);">Casual</span>
           <span style="padding: 11px 14px; border-radius: 10px; background: #F7F5F0; font-size: 14.5px; color: rgba(23,21,31,0.6);">Very casual</span>
         </div>
-        <p style="margin: auto 0 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Tone changes punctuation style only — never your words.</p>
+        <p style="margin: auto 0 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Tone changes punctuation style only, never your words.</p>
       </div>
 
       <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
@@ -413,14 +419,14 @@
 
       <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
         <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Self-corrections</span>
-        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">"No wait — I meant"</h3>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">"No wait, I meant"</h3>
         <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Say it and the correction is applied. Fillers go, everything else stays 100% verbatim.</p>
       </div>
 
       <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
         <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Setup</span>
         <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Installs like any normal app</h3>
-        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Windows 10 and 11. Lives in the tray, appears in Start search, and launches at startup if you want it to.</p>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Windows, Mac and Linux. Lives in the tray or menu bar, and launches at startup if you want it to.</p>
       </div>
     </div>
   </section>
@@ -432,7 +438,7 @@
         <div>
           <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.42);">Dashboard</span>
           <h2 style="margin: 16px 0 0; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(36px, 4.2vw, 56px); line-height: 1.03; letter-spacing: -0.02em; color: #fff;">Free, on your own key</h2>
-          <p style="margin: 20px 0 0; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.68);">No subscription, no account, no payment. Connect your own free Groq API key — made at console.groq.com in under a minute, no credit card. Groq sets the free daily limits, and the dashboard shows how much you have left. Your key is stored on your PC and sent only to Groq.</p>
+          <p style="margin: 20px 0 0; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.68);">No subscription, no account, no payment. Connect your own free Groq API key, made at console.groq.com in under a minute, no credit card. Groq sets the free daily limits, and the dashboard shows how much you have left. Your key is stored on your PC and sent only to Groq.</p>
           <div style="margin-top: 26px; display: grid; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: rgba(255,255,255,0.66);">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D5EF2" stroke-width="2.4" stroke-linecap="round" data-accent-stroke="1" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
@@ -451,7 +457,7 @@
 
         <div style="border: 1px solid rgba(255,255,255,0.10); border-radius: 20px; background: rgba(255,255,255,0.04); overflow: hidden;">
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5);">THUMB FLOW — DASHBOARD</span>
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5);">THUMB FLOW DASHBOARD</span>
             <span style="display: inline-flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; color: rgba(255,255,255,0.4);">
               <span data-accent-bg="1" style="width: 6px; height: 6px; border-radius: 999px; background: #6D5EF2; animation: tfDot 1.6s ease-in-out infinite;"></span>
               LIVE
@@ -564,7 +570,7 @@
             <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
           </button>
           <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
-            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">Windows 10 and Windows 11. It installs like any normal app and appears in Start search. macOS and Linux can be built from source, but are experimental and not yet tested on real machines.</p>
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">Windows 10 and Windows 11. It installs like any normal app and appears in Start search. Mac (Apple chip or Intel) has its own download, and Linux builds with one command. Both are new, so expect a rough edge or two. The Mac app is not notarized by Apple: on first launch, allow it under System Settings, Privacy &amp; Security, Open Anyway.</p>
           </div>
         </div>
         <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
@@ -582,7 +588,7 @@
             <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
           </button>
           <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
-            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">If it has a text field, yes. Thumb Flow types wherever your cursor is — chat apps, editors, terminals, browsers, documents.</p>
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">If it has a text field, yes. Thumb Flow types wherever your cursor is: chat apps, editors, terminals, browsers, documents.</p>
           </div>
         </div>
         <div style="border-bottom: 1px solid rgba(23,21,31,0.10);">
@@ -591,7 +597,7 @@
             <span style="font-size: 22px; font-weight: 400; color: rgba(23,21,31,0.4); line-height: 1;">+</span>
           </button>
           <div data-faq-panel="1" style="max-height: 0; overflow: hidden; transition: max-height 320ms ease;">
-            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">No. There is no registration and no login — not to download the installer, and not to use the app afterwards. Download, install, paste your own Groq key once, and you are done.</p>
+            <p style="margin: 0; padding: 0 2px 22px; font-size: 15.5px; line-height: 1.6; color: rgba(23,21,31,0.62); max-width: 620px;">No. There is no registration and no login, either to download the installer or to use the app afterwards. Download, install, paste your own Groq key once, and you are done.</p>
           </div>
         </div>
       </div>
@@ -615,16 +621,19 @@
         </div>
         <h2 style="margin: 0; max-width: 760px; font-family: Poppins, NotionInter, Inter, sans-serif; font-weight: 700; font-size: clamp(40px, 5.4vw, 72px); line-height: 1.0; letter-spacing: -0.025em;">Say it once. It's already typed.</h2>
         <p style="margin: 0; max-width: 520px; font-size: 17px; line-height: 1.6; color: rgba(23,21,31,0.66);">Free with your own Groq key. No account, no subscription, no telemetry.</p>
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;">
-          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 999px; background: #6D5EF2; color: #fff; font-size: 16px; font-weight: 500; transition: transform 120ms ease, background 120ms ease;" style-active="transform: scale(0.96); background: #5849E0;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg>
-            Download for Windows
-          </a>
-          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 999px; border: 1px solid rgba(23,21,31,0.16); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.06em; color: rgba(23,21,31,0.6);">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg>
-            WINDOWS 10 AND 11
-          </span>
+        <div data-platforms="1" style="width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 6px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe" data-accent-bg="1" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 15px 26px; border-radius: 999px; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease; background: #6D5EF2; color: #fff;" style-active="transform: scale(0.96); background: #5849E0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.3L21 3v8.6h-9V4.3zM3 12.4h8v7.1l-8-1.1v-6zm9 0h9V21l-9-1.3v-7.3z"></path></svg> Download for Windows</a>
+          <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-arm64.dmg" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 15px 26px; border-radius: 999px; font-size: 15.5px; font-weight: 500; transition: transform 120ms ease, background 120ms ease; border: 1px solid rgba(23,21,31,0.24); color: #17151F;" style-active="transform: scale(0.96);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="11" rx="1.6"></rect><path d="M2 19h20"></path></svg> Download for Mac</a>
         </div>
+        <span style="font-size: 13.5px; color: rgba(23,21,31,0.62);">Mac with an Intel chip? <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-x64.dmg" style="color: #17151F; text-decoration: underline; text-underline-offset: 3px;">Get the Intel version</a></span>
+        <div style="width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 14px; background: #141218; border: 1px solid #141218; text-align: left;">
+          <span style="flex: none; font-size: 13.5px; font-weight: 500; color: #A79DFB;">Linux</span>
+          <code data-linux-cmd="1" tabindex="0" style="flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; color: rgba(255,255,255,0.86);">git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./scripts/install-linux.sh</code>
+          <button type="button" onClick="{{ copyLinux }}" style="flex: none; padding: 8px 14px; border: 0; border-radius: 9px; background: rgba(255,255,255,0.12); color: #fff; font: 500 13px Poppins, system-ui, sans-serif; cursor: pointer;">Copy</button>
+        </div>
+        <span style="font-size: 13.5px; color: rgba(23,21,31,0.62);">On Linux this builds and installs from source. Needs git and Node.js 20.</span>
+      </div>
       </div>
     </div>
   </section>
@@ -681,6 +690,14 @@ class Component extends DCLogic {
 
     return {
       apps: apps,
+      copyLinux: (e) => {
+        const btn = e.currentTarget;
+        const code = btn.parentNode.querySelector('[data-linux-cmd]');
+        const say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Copy'; }, 1800); };
+        const select = () => { getSelection().selectAllChildren(code); say('Selected'); };
+        if (!navigator.clipboard) { select(); return; }
+        navigator.clipboard.writeText(code.textContent).then(() => say('Copied'), select);
+      },
       toggleFaq: (e) => {
         const btn = e.currentTarget;
         const panel = btn.parentNode.querySelector('[data-faq-panel]');

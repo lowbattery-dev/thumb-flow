@@ -26,6 +26,7 @@ async function load() {
   try {
     const info = await kf.getAppInfo();
     $('appVersion').textContent = 'v' + info.version;
+    if (info.platform !== 'win32') $('offlineRow').style.display = 'none'; // Windows-only engine
     if (info.hotkeyLabel) $('hotkeyLabel').textContent = info.hotkeyLabel.replace(/\+/g, ' + ');
   } catch { /* header keeps defaults */ }
   $('apiKey').value = settings.groqApiKey || '';
@@ -42,8 +43,13 @@ async function load() {
   renderSnippets();
   renderDashboard();
   listMics();
+  const wanted = location.hash.slice(1);
   if (!settings.groqApiKey) showTab('general');
+  else if (wanted) openTab(wanted);
 }
+// the tray says "settings"; the tab is called "general"
+const openTab = (name) => showTab(name === 'settings' ? 'general' : name);
+kf.onMessage((msg) => { if (msg.tab) openTab(msg.tab); });
 
 async function refreshLocalPill() {
   const localOk = await kf.localStatus();

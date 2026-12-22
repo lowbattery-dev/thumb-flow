@@ -29,9 +29,12 @@ app.setLoginItemSettings = () => {}; // never touch the real startup entry
 const src = path.join(__dirname, '..', '..', 'src', 'main');
 const { uIOhook, UiohookKey: K } = require('uiohook-napi');
 const realStart = uIOhook.start.bind(uIOhook), realStop = uIOhook.stop.bind(uIOhook);
-uIOhook.start = () => {}; uIOhook.stop = () => {};
+if (GROUP !== 'keys') { uIOhook.start = () => {}; uIOhook.stop = () => {}; }
+// no permission prompts on CI Macs
+require(path.join(src, 'permissions.js')).whenAccessible = (ready) => ready();
 const paste = require(path.join(src, 'paste.js'));
 const pasted = [];
+const realPaste = paste.pasteText;
 paste.pasteText = async (t) => { pasted.push(t); return true; };
 paste.sendDummyKey = () => {};
 
@@ -238,6 +241,37 @@ app.whenReady().then(async () => {
         realStop(); await sleep(20);
       }
       if (seen < 30) throw new Error(`saw ${seen}/30`);
+    });
+  }
+  if (GROUP === 'keys') {
+    await check('real Ctrl+Super from the keyboard, real paste into another window', async () => {
+      const run = (...a) => promisify(execFile)('xdotool', a);
+      paste.pasteText = async (t) => { const ok = await realPaste(t); pasted.push(t); return ok; };
+      const w = new BrowserWindow({ width: 400, height: 200, x: 0, y: 0 });
+      await w.loadURL('data:text/html,<textarea autofocus></textarea>');
+      w.focus();
+      for (let i = 0; i < 10; i++) {
+        const from = pasted.length;
+        await run('keydown', 'Control_L'); await run('keydown', 'Super_L');
+        await until('recording', async () => (await state()) === 'recording');
+        await heard();
+        await run('keyup', 'Super_L'); await run('keyup', 'Control_L');
+        await until('paste', () => pasted.length > from);
+        await until('text in the other window', async () =>
+          (await w.webContents.executeJavaScript('document.querySelector("textarea").value')).includes(pasted[from]));
+        await sleep(300);
+      }
+      w.destroy();
+    });
+    await check('clicking the pill starts and stops a dictation', async () => {
+      const b = overlay.window().getBounds();
+      const from = pasted.length;
+      await promisify(execFile)('xdotool', ['mousemove', String(b.x + b.width / 2), String(b.y + b.height - 61)]);
+      await sleep(400);
+      await promisify(execFile)('xdotool', ['click', '1']);
+      await heard();
+      await promisify(execFile)('xdotool', ['click', '1']);
+      await until('paste', () => pasted.length > from);
     });
   }
   if (GROUP === 'network') {

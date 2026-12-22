@@ -43,11 +43,22 @@
     "copyright": "Copyright (c) 2026 Rezwan Kabir",
     "mac": {
       "target": [
-        "dmg",
-        "zip"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "icon": "assets/icon.png",
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Thumb Flow records your voice while you hold the hotkey, to turn it into text.",
+        "NSAppleEventsUsageDescription": "Thumb Flow presses Cmd+V to paste your dictated text into the app you are using."
+      }
     },
     "linux": {
       "target": [
@@ -56,9 +67,16 @@
       ],
       "icon": "assets/icon.png",
       "category": "Utility",
-      "maintainer": "Rezwan Kabir <rezwanksayeem@gmail.com>"
+      "maintainer": "Rezwan Kabir <rezwanksayeem@gmail.com>",
+      "synopsis": "Voice dictation in any app"
     },
-    "artifactName": "Thumb-Flow-${os}-${arch}.${ext}"
+    "artifactName": "Thumb-Flow-${os}-${arch}.${ext}",
+    "deb": {
+      "recommends": [
+        "libappindicator3-1",
+        "xdotool"
+      ]
+    }
   },
   "dependencies": {
     "uiohook-napi": "^1.5.4"

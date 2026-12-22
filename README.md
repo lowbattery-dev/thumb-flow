@@ -11,6 +11,8 @@
 <p align="center">
   <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-6D5EF2?style=for-the-badge" alt="Download for Windows"></a>
   &nbsp;
+  <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-arm64.dmg"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_MAC-6D5EF2?style=for-the-badge" alt="Download for Mac"></a>
+  &nbsp;
   <a href="https://thumb-flow.vercel.app"><img src="https://img.shields.io/badge/VISIT_THE_WEBSITE-3A3550?style=for-the-badge" alt="Visit the website"></a>
 </p>
 
@@ -42,7 +44,15 @@ The cleanup pass removes filler sounds, applies corrections you speak ("scratch 
 
 ## Quick start
 
-**1. Install.** Download `Thumb-Flow-Setup.exe` from the [latest release](https://github.com/sayeemkabir/thumb-flow/releases/latest) and run it. The installer is not code-signed, so Windows SmartScreen may warn you: choose **More info**, then **Run anyway**. If you would rather not trust an unsigned binary, [build it from source](#build-from-source).
+**1. Install.**
+
+- **Windows:** run [Thumb-Flow-Setup.exe](https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe). It is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
+- **Mac:** open the [Apple chip](https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-arm64.dmg) or [Intel](https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-mac-x64.dmg) disk image and drag Thumb Flow to Applications. It is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and choose **Open Anyway**. Then allow **Microphone** and **Accessibility** when asked.
+- **Linux:** build and install with one command. Needs git and Node.js 20 or newer.
+
+```bash
+git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./scripts/install-linux.sh
+```
 
 **2. Get a free Groq API key.** Sign in at [console.groq.com/keys](https://console.groq.com/keys), choose **Create API Key**, and copy it (it starts with `gsk_`). The free tier needs no credit card.
 
@@ -89,8 +99,9 @@ The microphone is opened only while you are dictating, or for a few seconds when
 | Platform | Status | Hotkey | Notes |
 |---|---|---|---|
 | Windows 10 and 11 | **Supported** | `Ctrl` + `Win` | The primary, tested platform. |
-| macOS | Experimental | `Cmd` + `Control` | Not yet verified on real hardware. Unsigned. Needs microphone and accessibility permissions. No offline fallback. |
-| Linux | Experimental | `Ctrl` + `Super` | Not yet verified on real hardware. Expects an X11 session and `xdotool` (or `wtype`). No offline fallback. |
+| macOS | New | `Cmd` + `Control` | Apple chip and Intel. Needs Microphone and Accessibility permission. After an update macOS may ask for Accessibility again. No offline fallback. |
+| Linux (X11) | New | `Ctrl` + `Super` | Pastes with `xdotool`. No offline fallback. |
+| Linux (Wayland) | Limited | None | Wayland blocks global hotkeys: click the pill to dictate. Pasting needs `wtype` and a desktop that supports it (GNOME does not); otherwise the text is left on your clipboard. |
 
 ## Build from source
 
