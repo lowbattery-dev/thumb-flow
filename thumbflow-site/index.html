@@ -35,6 +35,13 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   a { color: #6D5EF2; text-decoration: none; }
   a:hover { color: #5849E0; }
+  @media (max-width: 820px) {
+    header nav { padding: 12px 18px !important; }
+    header nav a[href="#features"], header nav a[href="#how"], header nav a[href="#faq"] { display: none !important; }
+    section [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+    section[style*="padding: 108px 32px"] { padding: 72px 18px 0 !important; }
+    section [style*="padding: 0 40px"] { padding-left: 20px !important; padding-right: 20px !important; }
+  }
   @keyframes tfWave { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(1); } }
   @keyframes tfDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
   @keyframes tfMarquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
@@ -374,7 +381,7 @@
       <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
         <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(23,21,31,0.42);">Offline fallback</span>
         <h3 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;">Dictation keeps working with no internet</h3>
-        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Turn on the optional local model and the hotkey behaves on a plane or a bad hotel network, with basic cleanup only.</p>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(23,21,31,0.6);">Turn on the optional local model and dictation keeps working on a plane or a bad hotel network, with basic cleanup only.</p>
       </div>
 
       <div style="border: 1px solid rgba(23,21,31,0.10); border-radius: 18px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px;">

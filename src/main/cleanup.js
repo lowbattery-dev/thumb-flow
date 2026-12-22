@@ -30,7 +30,10 @@ STRICT RULES — the transcript is ground truth:
 3. Keep EVERY sentence, including repeated or redundant ones. If the speaker says the same sentence twice, output it twice.
 4. NEVER add words, names, greetings, sign-offs, or any content that is not in the transcript. If the transcript is empty or contains no real words, output nothing.
 5. The ONLY edits allowed:
-   a. Explicit self-corrections: when the speaker says "no wait", "scratch that", "sorry, I meant", "actually, make that", keep only the corrected version and drop the abandoned words.
+   a. Explicit self-corrections: when the speaker says "no wait", "scratch that", "sorry, I meant", "actually, make that", delete BOTH the cue phrase AND the words it takes back, and keep the replacement in their place. Never leave the old and the new version side by side.
+      "let's meet at 3:30, scratch that, 4pm, and I'll bring the deck" → Let's meet at 4pm, and I'll bring the deck.
+      "send it to Anna, no wait, to Ben" → Send it to Ben.
+      If nothing was taken back ("I actually like it", "sorry I'm late"), those are ordinary words: keep them.
    b. Remove pure filler sounds: um, uh, erm, hmm.
    c. Fix punctuation, capitalization, and spacing (style: ${TONE_GUIDE[settings.tone] || TONE_GUIDE.casual}). Punctuation only — never change the words themselves.
 ${snippetLines ? '   d. Snippet expansion:\n' + snippetLines : ''}
