@@ -24,13 +24,16 @@
   section.active { display: block; }
 
   /* BYOK banner */
-  #keyBanner {
+  #keyBanner, #askBanner {
     display: none; margin: 14px 24px 0; padding: 14px 16px; border-radius: 10px;
     background: #2b2140; border: 1px solid #6d5ef2;
   }
-  #keyBanner.show { display: block; }
-  #keyBanner b { color: #c4bcff; }
-  #keyBanner .hint { margin-top: 4px; }
+  #keyBanner.show, #askBanner.show { display: block; }
+  #keyBanner b, #askBanner b { color: #c4bcff; }
+  #keyBanner .hint, #askBanner .hint { margin-top: 4px; }
+  #askBanner { background: #1c1c28; border-color: #33334a; }
+  #sentNow { font-family: Consolas, monospace; color: #b7bac6; overflow-wrap: anywhere; }
+  #signStatus { font-size: 12.5px; color: #f87171; }
 
   /* dashboard */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 780px; }
@@ -105,6 +108,17 @@
     Create one at <a class="link" data-url="https://console.groq.com/keys">console.groq.com/keys</a>,
     then paste it in the <a class="link" id="bannerToSettings">Settings tab</a> and press Save.
     Dictation stays locked until a key is added.</div>
+</div>
+
+<div id="askBanner">
+  <b>May Thumb Flow count you as a user?</b>
+  <div class="hint">If you say yes, it sends one small message a day: a random ID, the app version and your
+    system (for example Windows 11). Our server adds your country. It never sends your words, audio, API key or name.
+    Nothing is sent unless you say yes, and you can change your mind in Settings.</div>
+  <div class="row">
+    <button class="btn ghost" id="askYes">Yes, count me</button>
+    <button class="btn ghost" id="askNo">No thanks</button>
+  </div>
 </div>
 
 <nav>
@@ -216,6 +230,31 @@
       <button class="btn" id="save">Save</button>
       <span id="saved">saved ✓</span>
     </div>
+
+    <h2 style="margin-top:34px">Privacy</h2>
+    <div class="row">
+      <input type="checkbox" id="countMe" />
+      <label for="countMe">Count me as a user (one small message a day)</label>
+    </div>
+    <div class="hint">Changes apply at once. Turning this off also deletes your record from our server.
+      <a class="link" data-url="https://github.com/sayeemkabir/thumb-flow#privacy">What we collect</a></div>
+    <div class="hint" id="sentNow"></div>
+
+    <h2 style="margin-top:28px">Hear about new versions (optional)</h2>
+    <div id="signForm">
+      <div class="row" style="margin-top:0">
+        <input type="text" id="signName" placeholder="name (optional)" maxlength="80" style="max-width:180px" />
+        <input type="text" id="signEmail" placeholder="email" maxlength="200" style="max-width:220px" />
+        <button class="btn ghost" id="signUp">Sign up</button>
+      </div>
+      <div class="hint">Your name and email go to the developer of Thumb Flow, only to write to you about the app.
+        They are not linked to the daily message. You can remove them here at any time.</div>
+    </div>
+    <div class="row" id="signedUp" style="margin-top:0; display:none">
+      <span>Signed up as <b id="signedEmail"></b></span>
+      <button class="btn ghost" id="signRemove">Remove me</button>
+    </div>
+    <div id="signStatus" role="status"></div>
   </section>
 
   <section id="tab-snippets">

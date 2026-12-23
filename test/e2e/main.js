@@ -32,6 +32,9 @@ const ROUNDS = Number(process.env.ROUNDS || 60);
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'thumbflow-e2e-'));
 process.env.THUMBFLOW_DATA_DIR = data;
 fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ groqApiKey: 'test', launchAtStartup: false }));
+fs.writeFileSync(path.join(data, 'sharing.json'), JSON.stringify(GROUP === 'sharing' ? {} : { choice: 'no' }));
+process.env.THUMBFLOW_STATS_API = 'https://stats.invalid/api';
+const shared = [];
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 app.commandLine.appendSwitch('use-file-for-fake-audio-capture', path.join(__dirname, '..', 'fixtures', 'tone.wav'));
@@ -51,6 +54,7 @@ paste.sendDummyKey = () => {};
 
 let groqMode = 'ok', n = 0;
 net.fetch = async (url, opts = {}) => {
+  if (url.includes('stats.invalid')) { shared.push([opts.method, JSON.parse(opts.body)]); return new Response('{}'); }
   if (groqMode === 'hang') {
     return { ok: true, status: 200, headers: new Headers(),
       text: () => new Promise((_r, rej) => opts.signal.addEventListener('abort', () => rej(new Error('aborted')))) };
@@ -78,9 +82,13 @@ class NoTray {
   on(name, fn) { trayOn[name] = fn; }
   getBounds() { return { x: 1500, y: 1050, width: 24, height: 24 }; }
 }
+class HiddenWindow extends BrowserWindow { constructor(o) { super({ ...o, show: false }); } }
+// Electron's getAllWindows() recognises windows by this class name
+Object.defineProperty(HiddenWindow, 'name', { value: 'BrowserWindow' });
+const swap = HIDDEN ? { Tray: NoTray, BrowserWindow: HiddenWindow } : { Tray: NoTray };
 const load = Module._load;
 Module._load = function (name, ...rest) {
-  return name === 'electron' ? new Proxy(electron, { get: (t, k) => (k === 'Tray' ? NoTray : t[k]) }) : load.call(this, name, ...rest);
+  return name === 'electron' ? new Proxy(electron, { get: (t, k) => swap[k] || t[k] }) : load.call(this, name, ...rest);
 };
 require(path.join(src, 'main.js'));
 const overlay = require(path.join(src, 'overlay-window.js'));
@@ -307,6 +315,33 @@ app.whenReady().then(async () => {
         s.destroy();
         await sleep(300);
       }
+    });
+    await check('still dictates afterwards', healthy);
+  }
+  if (GROUP === 'sharing') {
+    const find = () => BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('settings.html'));
+    await check('asks on first launch, sends only after a yes, and undoes it', async () => {
+      const w = await until('settings opened by itself', find);
+      const run = (c) => w.webContents.executeJavaScript(c);
+      const shows = (id) => run(`getComputedStyle(document.getElementById('${id}')).display !== 'none'`);
+      const click = (id) => run(`document.getElementById('${id}').click(); 0`);
+      await until('question', () => shows('askBanner'));
+      if (shared.length) throw new Error('sent before the answer');
+      await click('askYes');
+      await until('sent', () => shared.length === 1);
+      if (await shows('askBanner')) throw new Error('still asking');
+      const [method, body] = shared[0];
+      if (method !== 'POST' || Object.keys(body).join() !== 'id,version,os') throw new Error(JSON.stringify(shared));
+      if (!(await run('document.getElementById("sentNow").textContent')).includes(body.id)) throw new Error('Settings does not show what is sent');
+      await click('countMe');
+      await until('deleted', () => shared.length === 2 && shared[1][0] === 'DELETE' && shared[1][1].id === body.id);
+      await run('document.getElementById("signName").value = "A"; document.getElementById("signEmail").value = "a@example.com"; 0');
+      await click('signUp');
+      await until('signed up', () => shows('signedUp'));
+      await click('signRemove');
+      await until('removed', () => shows('signForm'));
+      if (shared.length !== 4 || shared[3][1].token !== shared[2][1].token) throw new Error(JSON.stringify(shared));
+      w.destroy();
     });
     await check('still dictates afterwards', healthy);
   }

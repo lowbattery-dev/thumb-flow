@@ -1,11 +1,11 @@
 {
   "name": "thumbflow",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Thumb Flow: hold a key, speak, and clean text lands in any app. Free voice dictation for Windows with your own Groq key.",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/unit.test.js",
+    "test": "node --test test/unit.test.js test/sharing.test.js",
     "test:e2e": "node test/e2e/run.js",
     "setup-local": "node scripts/setup-local.mjs",
     "dist": "electron-builder --win nsis",

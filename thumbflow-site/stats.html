@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thumb Flow stats</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink2: #666; --grid: #e7e7e7;
+    --axis: #c2c2c2; --ring: rgba(11,11,11,.10); --mark: #6a4ce2; --bad: #b42324;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030;
+      --axis: #474747; --ring: rgba(255,255,255,.10); --mark: #9887ef; --bad: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 14px; margin: 0 0 14px; }
+  .note { color: var(--ink2); font-size: 13px; }
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .tiles .num { font-size: 32px; font-weight: 600; line-height: 1.2; }
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+  #plot { position: relative; height: 190px; margin: 0 0 24px 34px; border-bottom: 1px solid var(--axis); }
+  .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+  .grid span { position: absolute; right: 100%; top: -9px; padding-right: 8px; color: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #cols { position: absolute; inset: 0; display: flex; }
+  .col { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; position: relative; outline: 0; }
+  .col i { width: 100%; max-width: 24px; background: var(--mark); border-radius: 4px 4px 0 0; }
+  .col:hover i, .col:focus i { filter: brightness(1.18); }
+  .col b { position: absolute; top: 100%; margin-top: 6px; font-weight: 400; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+  #tip { position: absolute; bottom: calc(100% + 4px); transform: translateX(-50%); pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+  #tip strong { color: var(--ink); font-size: 14px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin: 8px 0; }
+  .bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar div { display: flex; align-items: center; gap: 8px; }
+  .bar i { height: 12px; background: var(--mark); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  th { color: var(--ink2); font-weight: 500; }
+  td:last-child { white-space: nowrap; }
+  summary { cursor: pointer; color: var(--ink2); font-size: 13px; }
+  input, button { font: inherit; padding: 9px 14px; border-radius: 8px; }
+  input { width: 100%; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+  button { border: 1px solid var(--ring); background: var(--surface); color: var(--ink); cursor: pointer; }
+  button.main { background: #6a4ce2; color: #fff; border-color: transparent; }
+  form { max-width: 360px; margin: 12vh auto 0; display: grid; gap: 12px; }
+  .line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .line h2 { margin: 0; }
+  #error { color: var(--bad); min-height: 21px; }
+</style>
+</head>
+<body>
+<main>
+  <form id="login" class="card" hidden>
+    <h1>Thumb Flow stats</h1>
+    <label for="password" class="note">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="main">Open</button>
+    <div id="error" role="alert"></div>
+  </form>
+  <div id="board" hidden>
+    <header><h1>Thumb Flow stats</h1><span class="note" id="asOf"></span></header>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <h2>People using Thumb Flow each day, last 30 days</h2>
+      <div id="plot"><div id="cols"></div><div id="tip" hidden></div></div>
+      <details><summary>Show as a table</summary><div class="scroll"><table id="dayTable"></table></div></details>
+    </div>
+    <div class="three">
+      <div class="card"><h2>Countries</h2><div id="countries"></div></div>
+      <div class="card"><h2>App versions</h2><div id="versions"></div></div>
+      <div class="card"><h2>Systems</h2><div id="systems"></div></div>
+    </div>
+    <div class="card">
+      <div class="line"><h2 id="signTitle"></h2><button id="copy" type="button">Copy all emails</button></div>
+      <div class="scroll"><table id="signups"></table></div>
+    </div>
+    <p class="note">Only people who agreed to be counted are here, so real use is higher. "Active" means the app was running that day. Countries, versions and systems cover the last 30 days. Days are in UTC. Email addresses are as typed and not verified.</p>
+    <button id="out" type="button">Sign out</button>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text; // names and emails come from strangers: text only
+  if (cls) e.className = cls;
+  return e;
+};
+const fmt = (n) => Number(n).toLocaleString('en');
+const day = (d) => new Date(d + 'T00:00Z').toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+const country = (c) => { try { return c === '??' ? 'Unknown' : regions.of(c); } catch { return c; } };
+
+function table(node, head, rows) {
+  const tr = (cells, tag) => { const r = el('tr'); r.append(...cells.map((c) => el(tag, c))); return r; };
+  node.replaceChildren(tr(head, 'th'), ...rows.map((r) => tr(r, 'td')));
+}
+function bars(node, list, name = (x) => x) {
+  if (list.length > 8) {
+    const rest = list.slice(7).reduce((n, x) => n + x.count, 0);
+    list = [...list.slice(0, 7), { other: true, count: rest }];
+  }
+  const max = Math.max(...list.map((x) => x.count));
+  node.replaceChildren(...list.map((x) => {
+    const row = el('div', undefined, 'bar'), label = el('span', x.other ? 'Other' : name(x.name)), track = el('div'), fill = el('i');
+    label.title = label.textContent;
+    fill.style.width = `calc((100% - 52px) * ${x.count / max})`;
+    track.append(fill, el('span', fmt(x.count)));
+    row.append(label, track);
+    return row;
+  }));
+  if (!list.length) node.append(el('div', 'Nobody yet', 'note'));
+}
+function chart(days) {
+  const max = Math.max(4, ...days.map((d) => d.active));
+  const pow = 10 ** Math.floor(Math.log10(max / 4));
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * pow).find((s) => s * 4 >= max));
+  const top = step * 4;
+  $('plot').querySelectorAll('.grid').forEach((g) => g.remove());
+  for (let i = 1; i <= 4; i++) {
+    const g = el('div', undefined, 'grid');
+    g.style.bottom = `${i * 25}%`;
+    g.append(el('span', fmt(step * i)));
+    $('plot').prepend(g);
+  }
+  $('cols').replaceChildren(...days.map((d, i) => {
+    const c = el('div', undefined, 'col'), fill = el('i');
+    fill.style.height = `${d.active / top * 100}%`;
+    c.tabIndex = 0;
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', `${day(d.date)}: ${d.active} active, ${d.added} new`);
+    c.append(fill);
+    if (i % 7 === 1) c.append(el('b', day(d.date)));
+    const show = () => {
+      $('tip').replaceChildren(el('strong', `${fmt(d.active)} active`), document.createTextNode(` ${fmt(d.added)} new, ${day(d.date)}`));
+      $('tip').hidden = false;
+      const half = $('tip').offsetWidth / 2, w = $('plot').offsetWidth;
+      $('tip').style.left = `${Math.min(w - half, Math.max(half, c.offsetLeft + c.offsetWidth / 2))}px`;
+    };
+    const hide = () => { $('tip').hidden = true; };
+    c.onpointerenter = show; c.onfocus = show; c.onpointerleave = hide; c.onblur = hide;
+    return c;
+  }));
+  table($('dayTable'), ['Day', 'Active', 'New'], days.slice().reverse().map((d) => [day(d.date), fmt(d.active), fmt(d.added)]));
+}
+
+async function downloads() {
+  try {
+    const res = await fetch('https://api.github.com/repos/sayeemkabir/thumb-flow/releases?per_page=100');
+    if (!res.ok) return null;
+    const files = (await res.json()).flatMap((r) => r.assets);
+    return files.filter((a) => a.name.endsWith('.exe')).reduce((n, a) => n + a.download_count, 0);
+  } catch { return null; }
+}
+
+function login(message) {
+  $('board').hidden = true;
+  $('login').hidden = false;
+  $('error').textContent = message || '';
+  $('password').focus();
+}
+async function open(key) {
+  let res, s;
+  try {
+    [res, s] = await fetch('/api/stats', { headers: { authorization: `Bearer ${key}` } }).then(async (r) => [r, await r.json()]);
+  } catch { return login('Could not load the numbers. Check your connection and try again.'); }
+  if (res.status === 401) { localStorage.removeItem('statsKey'); return login('That password is not right.'); }
+  if (!res.ok) return login(s.error);
+  localStorage.setItem('statsKey', key);
+  $('login').hidden = true;
+  $('board').hidden = false;
+  $('asOf').textContent = `as of ${new Date().toLocaleString()}`;
+  const got = await downloads();
+  $('tiles').replaceChildren(...[
+    ['Active today', s.active.today], ['Active in 7 days', s.active.week], ['Active in 30 days', s.active.month],
+    ['Installs counted', s.installs], ['Windows downloads', got]
+  ].map(([label, n]) => {
+    const c = el('div', undefined, 'card');
+    c.append(el('div', label, 'note'), el('div', n === null ? 'n/a' : fmt(n), 'num'));
+    return c;
+  }));
+  chart(s.days);
+  bars($('countries'), s.countries, country);
+  bars($('versions'), s.versions);
+  bars($('systems'), s.systems);
+  $('signTitle').textContent = `Email sign-ups (${fmt(s.signups.length)})`;
+  table($('signups'), ['Name', 'Email', 'Date'], s.signups.map((p) => [p.name || '-', p.email, day(p.at)]));
+  $('copy').hidden = !s.signups.length;
+  $('copy').onclick = async () => {
+    await navigator.clipboard.writeText(s.signups.map((p) => p.email).join(', '));
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy all emails'; }, 1500);
+  };
+}
+$('login').onsubmit = (e) => { e.preventDefault(); $('error').textContent = ''; open($('password').value.trim()); };
+$('out').onclick = () => { localStorage.removeItem('statsKey'); login(); };
+const saved = localStorage.getItem('statsKey');
+if (saved) open(saved); else login();
+</script>
+</body>
+</html>

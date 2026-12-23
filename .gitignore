@@ -3,3 +3,6 @@ dist/
 local/
 *.log
 .vercel
+
+# owner-only secrets, never commit
+.stats-key

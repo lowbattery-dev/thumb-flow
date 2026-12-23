@@ -33,6 +33,7 @@ const fullscreen = require('./fullscreen');
 const overlay = require('./overlay-window');
 const tray = require('./tray');
 const permissions = require('./permissions');
+const sharing = require('./sharing');
 const { debugLog } = require('./log');
 
 // Windows tells Chromium a window is covered while the screen is locked or
@@ -254,8 +255,11 @@ app.whenReady().then(async () => {
     onKeys: hotkey.syncPhysical
   });
 
-  // BYOK: no key yet -> open the dashboard, which shows the setup banner
-  if (!store.getSettings().groqApiKey) openSettings();
+  sharing.start();
+  // BYOK: no key yet -> open the dashboard, which shows the setup banner.
+  // It also opens once to ask whether this install may be counted.
+  const ask = sharing.firstAsk();
+  if (ask || !store.getSettings().groqApiKey) openSettings();
 });
 
 // ---- IPC ----
@@ -297,6 +301,10 @@ ipcMain.handle('save-settings', (_e, patch) => {
 ipcMain.handle('get-history', () => store.getHistory());
 ipcMain.handle('clear-history', () => { store.clearHistory(); return []; });
 ipcMain.handle('get-usage', () => store.getUsage());
+ipcMain.handle('sharing-status', () => sharing.status());
+ipcMain.handle('sharing-choose', (_e, yes) => sharing.choose(yes === true));
+ipcMain.handle('sign-up', (_e, person) => sharing.signUp(person));
+ipcMain.handle('sign-up-remove', () => sharing.removeSignUp());
 ipcMain.handle('local-status', () => local.isAvailable());
 ipcMain.handle('test-key', (_e, key) => groq.testKey(key));
 ipcMain.handle('install-local', async (e) => {

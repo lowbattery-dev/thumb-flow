@@ -77,9 +77,19 @@ git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./sc
 <!-- PRIVACY:START -->
 ## Privacy
 
-**The developer receives nothing.** Thumb Flow has no analytics, no telemetry, no accounts and no server of its own.
+**Your words never reach the developer.** There are no accounts, and nothing is sent to the developer unless you say yes.
 
-What leaves your computer, and where it goes:
+On first launch, Thumb Flow asks whether it may count you as a user. The code is in [sharing.js](src/main/sharing.js) and [api](thumbflow-site/api).
+
+| If you | The developer receives |
+|---|---|
+| Say no, or do not answer | Nothing. |
+| Say yes | At most one message a day while the app runs: a random ID, the app version and your system (for example Windows 11). The server adds your country, worked out from your connection. The app's database does not store your IP address. |
+| Sign up for news in Settings (optional) | The name and email you type in. They are not linked to the random ID. |
+
+You can change either one in **Settings** at any time. Turning counting off deletes your record from the server, and **Remove me** deletes your name and email. The day totals that remain cannot be traced back to you. The server runs on Vercel and the database on Upstash, who process this data for the developer; like any web host, Vercel sees your IP address when a message arrives.
+
+What dictation sends, and where it goes:
 
 | Data | Sent to | When |
 |---|---|---|
@@ -90,7 +100,7 @@ What leaves your computer, and where it goes:
 
 Groq handles that data under [its own terms and privacy policy](https://groq.com/privacy-policy/).
 
-What stays on your computer, in `%APPDATA%\Thumb Flow`: your settings and API key, dictation history, usage counts and a small diagnostic log. These are ordinary unencrypted files, and uninstalling the app leaves them in place. Delete the folder to remove everything.
+What stays on your computer, in `%APPDATA%\Thumb Flow`: your settings and API key, dictation history, usage counts, your answer about being counted and a small diagnostic log. These are ordinary unencrypted files, and uninstalling the app leaves them in place. Delete the folder to remove everything.
 
 The microphone is opened only while you are dictating, or for a few seconds when you press **Test mic**.
 <!-- PRIVACY:END -->

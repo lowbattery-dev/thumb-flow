@@ -40,6 +40,7 @@ async function load() {
   $('launchAtStartup').checked = Boolean(settings.launchAtStartup);
   $('keyBanner').classList.toggle('show', !settings.groqApiKey);
   refreshLocalPill();
+  renderSharing(await kf.sharingStatus());
   renderSnippets();
   renderDashboard();
   listMics();
@@ -75,6 +76,32 @@ $('save').addEventListener('click', () => persist({
   localFallbackEnabled: $('localFallbackEnabled').checked,
   launchAtStartup: $('launchAtStartup').checked
 }));
+
+// --- being counted, and the optional sign-up (both apply at once, without Save) ---
+function renderSharing(s) {
+  $('askBanner').classList.toggle('show', !s.choice);
+  $('countMe').checked = s.choice === 'yes';
+  $('sentNow').textContent = s.sent ? 'Sent once a day: ' + JSON.stringify(s.sent) : 'Nothing is being sent.';
+  $('signForm').style.display = s.email ? 'none' : '';
+  $('signedUp').style.display = s.email ? '' : 'none';
+  $('signedEmail').textContent = s.email;
+}
+const choose = async (yes) => renderSharing(await kf.sharingChoose(yes));
+$('askYes').addEventListener('click', () => choose(true));
+$('askNo').addEventListener('click', () => choose(false));
+$('countMe').addEventListener('change', () => choose($('countMe').checked));
+
+async function signAction(button, run) {
+  button.disabled = true;
+  $('signStatus').textContent = '';
+  const res = await run();
+  button.disabled = false;
+  if (!res.ok) $('signStatus').textContent = res.reason;
+  renderSharing(await kf.sharingStatus());
+}
+$('signUp').addEventListener('click', () => signAction($('signUp'), () =>
+  kf.signUp({ name: $('signName').value, email: $('signEmail').value })));
+$('signRemove').addEventListener('click', () => signAction($('signRemove'), () => kf.removeSignUp()));
 
 $('testKey').addEventListener('click', async () => {
   const st = $('keyStatus');

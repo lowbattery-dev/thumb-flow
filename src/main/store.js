@@ -7,6 +7,7 @@ const dir = () => app.getPath('userData');
 const settingsPath = () => path.join(dir(), 'settings.json');
 const historyPath = () => path.join(dir(), 'history.json');
 const usagePath = () => path.join(dir(), 'usage.json');
+const sharingPath = () => path.join(dir(), 'sharing.json');
 
 const DEFAULTS = {
   groqApiKey: '',
@@ -63,6 +64,14 @@ function hasApiKey() {
   return Boolean(getSettings().groqApiKey);
 }
 
+// ---- the user's answer about being counted, and their optional sign-up ----
+function getSharing() {
+  return { choice: '', id: '', lastSent: '', forget: [], forgetSignups: [], signup: null, asked: false, ...readJson(sharingPath(), {}) };
+}
+function saveSharing(patch) {
+  writeJson(sharingPath(), { ...getSharing(), ...patch });
+}
+
 function getHistory() {
   return readJson(historyPath(), []);
 }
@@ -113,6 +122,7 @@ function saveLimits(kind, headers) {
 
 module.exports = {
   getSettings, saveSettings, hasApiKey,
+  getSharing, saveSharing,
   getHistory, addHistory, clearHistory,
   getUsage, recordUsage, saveLimits, dayKey
 };
