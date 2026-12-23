@@ -158,7 +158,7 @@ function chart(days) {
 
 async function downloads() {
   try {
-    const res = await fetch('https://api.github.com/repos/sayeemkabir/thumb-flow/releases?per_page=100');
+    const res = await fetch('https://api.github.com/repos/lowbattery-dev/thumb-flow/releases?per_page=100');
     if (!res.ok) return null;
     const files = (await res.json()).flatMap((r) => r.assets);
     return files.filter((a) => a.name.endsWith('.exe')).reduce((n, a) => n + a.download_count, 0);

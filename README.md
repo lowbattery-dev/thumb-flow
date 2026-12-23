@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-6D5EF2?style=for-the-badge" alt="Download for Windows"></a>
+  <a href="https://github.com/lowbattery-dev/thumb-flow/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-6D5EF2?style=for-the-badge" alt="Download for Windows"></a>
   &nbsp;
   <a href="https://thumb-flow.vercel.app"><img src="https://img.shields.io/badge/VISIT_THE_WEBSITE-3A3550?style=for-the-badge" alt="Visit the website"></a>
 </p>
@@ -44,15 +44,15 @@ The cleanup pass removes filler sounds, applies corrections you speak ("scratch 
 
 **1. Install.**
 
-- **Windows:** run [Thumb-Flow-Setup.exe](https://github.com/sayeemkabir/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe). It is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
-- **Mac and Linux (experimental):** one command builds and installs it from source. Needs git and Node.js 20 or newer. Not yet tested on real machines, so please [report what breaks](https://github.com/sayeemkabir/thumb-flow/issues).
+- **Windows:** run [Thumb-Flow-Setup.exe](https://github.com/lowbattery-dev/thumb-flow/releases/latest/download/Thumb-Flow-Setup.exe). It is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
+- **Mac and Linux (experimental):** one command builds and installs it from source. Needs git and Node.js 20 or newer. Not yet tested on real machines, so please [report what breaks](https://github.com/lowbattery-dev/thumb-flow/issues).
 
 ```bash
 # Mac
-git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./scripts/install-mac.sh
+git clone https://github.com/lowbattery-dev/thumb-flow.git && cd thumb-flow && ./scripts/install-mac.sh
 
 # Linux
-git clone https://github.com/sayeemkabir/thumb-flow.git && cd thumb-flow && ./scripts/install-linux.sh
+git clone https://github.com/lowbattery-dev/thumb-flow.git && cd thumb-flow && ./scripts/install-linux.sh
 ```
 
 **2. Get a free Groq API key.** Sign in at [console.groq.com/keys](https://console.groq.com/keys), choose **Create API Key**, and copy it (it starts with `gsk_`). The free tier needs no credit card.
@@ -119,7 +119,7 @@ The microphone is opened only while you are dictating, or for a few seconds when
 Needs [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-git clone https://github.com/sayeemkabir/thumb-flow.git
+git clone https://github.com/lowbattery-dev/thumb-flow.git
 cd thumb-flow
 npm install
 npm start               # run the app
@@ -142,10 +142,10 @@ The animations in this README are generated from code. With `ffmpeg` installed, 
 | The pill is not visible | It sits at the bottom center of the primary display and hides during fullscreen apps. If it is still missing, quit from the tray icon and launch Thumb Flow again. |
 | A very short press does nothing | Recordings under a quarter of a second are ignored on purpose. |
 
-Still stuck? [Open an issue](https://github.com/sayeemkabir/thumb-flow/issues). Remove anything private before attaching a log.
+Still stuck? [Open an issue](https://github.com/lowbattery-dev/thumb-flow/issues). Remove anything private before attaching a log.
 
 ## License
 
 MIT. Copyright (c) 2026 Rezwan Kabir.
 
-<p align="center"><a href="https://thumb-flow.vercel.app">Website</a> &nbsp;·&nbsp; <a href="https://github.com/sayeemkabir/thumb-flow/releases/latest">Download</a></p>
+<p align="center"><a href="https://thumb-flow.vercel.app">Website</a> &nbsp;·&nbsp; <a href="https://github.com/lowbattery-dev/thumb-flow/releases/latest">Download</a></p>
